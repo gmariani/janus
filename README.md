@@ -1,6 +1,6 @@
-# Email Header Analyzer
+# .janus
 
-Paste an email's source or drop an `.eml` / Outlook `.msg` file to see where it came from: every server it passed through (with a map), whether each link was encrypted, SPF/DKIM/DMARC results and alignment, the services involved (Amazon SES, Microsoft 365, Gmail, SendGrid…), and a plain-English explanation of every header.
+An email header analyzer. Paste an email's source or drop an `.eml` / Outlook `.msg` file to see where it came from: every server it passed through (with a map), whether each link was encrypted, SPF/DKIM/DMARC results and alignment, the services involved (Amazon SES, Microsoft 365, Gmail, SendGrid…), and a plain-English explanation of every header.
 
 For spam and phishing it shows **who actually sent it** (the account that logged in, the bounce address, the signer, the server that handed it to the recipient's provider) next to what the From line claims, and **where to report it**, in order: the sending service, the owner of the network it came from, the domain's registrar, then APWG.
 
@@ -19,7 +19,7 @@ The email is parsed **in the browser** and never uploaded. Only the relay IP add
 
 ```
 index.php  api.php   web entry points (page shell, JSON API)
-app/                 server code (namespace EmailReader\), bootstrap.php, vendor/ and bin/. Not web-accessible.
+app/                 server code (namespace Janus\), bootstrap.php, vendor/ and bin/. Not web-accessible.
   Relays/            what api.php does: validate the request, resolve, reverse-resolve, geolocate
   Http/ Geo/ Dns/    API + abuse guard, geolocation, parallel DNS client (shared design with Domain Inspector)
   Checks/            live checks: SPF evaluation (RFC 7208), DKIM keys, DMARC record, rDNS/HELO/MX
@@ -51,7 +51,7 @@ Your machine: PHP + Composer and Node 20+, to build.
 npm run package
 ```
 
-Upload the **contents** of `dist/` to the site folder (e.g. `public_html/projects/email/`). It never contains `.env` or `storage/` data.
+Upload the **contents** of `dist/` to the site folder (e.g. `public_html/projects/janus/`). It never contains `.env` or `storage/` data.
 
 First deploy only:
 
@@ -59,7 +59,7 @@ First deploy only:
 2. Make sure `storage/` is writable by PHP.
 3. Add the monthly GeoIP cron job (or point `GEOIP_CITY_DB` / `GEOIP_ASN_DB` at the Domain Inspector's copies to share them):
    ```
-   0 4 3 * * /usr/local/bin/php /home/<user>/public_html/projects/email/app/bin/update-geoip.php > /dev/null
+   0 4 3 * * /usr/local/bin/php /home/<user>/public_html/projects/janus/app/bin/update-geoip.php > /dev/null
    ```
 
 Check: the page loads, "Try an example" shows a route, and `…/app/bootstrap.php`, `…/storage/` and `…/.env` return 403.

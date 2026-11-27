@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Support;
+namespace Janus\Support;
 
 /**
  * Tiny JSON file cache. Works on shared hosting without APCu/Redis.

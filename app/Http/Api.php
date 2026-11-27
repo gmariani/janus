@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Http;
+namespace Janus\Http;
 
-use EmailReader\Checks\AuthChecker;
-use EmailReader\Checks\CheckRequest;
-use EmailReader\Config;
-use EmailReader\Relays\RelayLocator;
-use EmailReader\Relays\RelayRequest;
-use EmailReader\Support\Cache;
+use Janus\Checks\AuthChecker;
+use Janus\Checks\CheckRequest;
+use Janus\Config;
+use Janus\Relays\RelayLocator;
+use Janus\Relays\RelayRequest;
+use Janus\Support\Cache;
 
 /**
  * POST api.php  {"ips":["…"],"hosts":["…"],"networks":["…"]}  =>  {"ok":true,"data":{…},"meta":{…}}

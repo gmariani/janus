@@ -21,9 +21,9 @@ import { useLiveAuth, useNetworkLookup, useRelayLookup } from './useRelayLookup'
 
 // The pasted source survives a reload of this tab, but never leaves the browser
 // and is gone when the tab is closed.
-const STORAGE_KEY = 'email-analyzer:source';
+const STORAGE_KEY = 'janus:source';
 /** The rest of the LoadedEmail (note, bodyRebuilt), as JSON. */
-const META_KEY = 'email-analyzer:meta';
+const META_KEY = 'janus:meta';
 
 function stored(): string {
     try {
@@ -82,7 +82,7 @@ export function App() {
     }, []);
 
     useEffect(() => {
-        document.title = state?.analysis.subject ? `${state.analysis.subject} — Email Header Analyzer` : 'Email Header Analyzer';
+        document.title = state?.analysis.subject ? `${state.analysis.subject} — .janus` : '.janus';
     }, [state]);
 
     const reset = () => {

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Http;
+namespace Janus\Http;
 
-use EmailReader\Config;
+use Janus\Config;
 
 /**
  * Emits the <script>/<link> tags for the React bundle: the Vite dev server
@@ -16,7 +16,7 @@ final class Vite
     private const BUILD_DIR = 'build';
 
     /**
-     * @param string $base URL path of the app directory, e.g. "/projects/email/"
+     * @param string $base URL path of the app directory, e.g. "/projects/janus/"
      */
     public function __construct(private readonly Config $config, private readonly string $base = '/')
     {

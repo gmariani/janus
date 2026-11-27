@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Rdap;
+namespace Janus\Rdap;
 
-use EmailReader\Support\Cache;
-use EmailReader\Support\HttpClient;
-use EmailReader\Support\Ip;
+use Janus\Support\Cache;
+use Janus\Support\HttpClient;
+use Janus\Support\Ip;
 
 /**
  * IANA's RDAP bootstrap registry (RFC 9224): which Regional Internet

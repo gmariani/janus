@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Dns\DnsSource;
-use EmailReader\Support\Ip;
+use Janus\Dns\DnsSource;
+use Janus\Support\Ip;
 
 /**
  * Evaluates SPF the way a receiving server does (RFC 7208 check_host):

@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Relays;
+namespace Janus\Relays;
 
-use EmailReader\Config;
-use EmailReader\Dns\DnsClient;
-use EmailReader\Geo\GeoLocator;
-use EmailReader\Rdap\NetworkParser;
-use EmailReader\Rdap\RdapBootstrap;
-use EmailReader\Rdap\RdapClient;
-use EmailReader\Support\HttpClient;
-use EmailReader\Support\Cache;
-use EmailReader\Support\Ip;
+use Janus\Config;
+use Janus\Dns\DnsClient;
+use Janus\Geo\GeoLocator;
+use Janus\Rdap\NetworkParser;
+use Janus\Rdap\RdapBootstrap;
+use Janus\Rdap\RdapClient;
+use Janus\Support\HttpClient;
+use Janus\Support\Cache;
+use Janus\Support\Ip;
 
 /**
  * Locates the servers an email passed through:

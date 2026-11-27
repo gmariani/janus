@@ -17,10 +17,10 @@ if (PHP_SAPI !== 'cli') {
 
 $config = require __DIR__ . '/../bootstrap.php';
 
-use EmailReader\Relays\RelayLocator;
-use EmailReader\Relays\RelayRequest;
-use EmailReader\Support\Cache;
-use EmailReader\Support\Ip;
+use Janus\Relays\RelayLocator;
+use Janus\Relays\RelayRequest;
+use Janus\Support\Cache;
+use Janus\Support\Ip;
 
 $args = array_slice($argv, 1);
 $fresh = in_array('--fresh', $args, true);
@@ -36,7 +36,7 @@ $ips = array_values(array_filter($args, fn ($arg) => Ip::isIp(trim($arg, '[]')))
 $hosts = array_values(array_diff($args, $ips));
 $request = RelayRequest::fromJson((string) json_encode($network ? ['networks' => $ips] : ['ips' => $ips, 'hosts' => $hosts]));
 
-$cacheDir = $fresh ? sys_get_temp_dir() . '/email-analyzer-cli-' . getmypid() : $config->storageDir . '/cache';
+$cacheDir = $fresh ? sys_get_temp_dir() . '/janus-cli-' . getmypid() : $config->storageDir . '/cache';
 $started = microtime(true);
 $result = (new RelayLocator($config, new Cache($cacheDir)))->locate($request);
 

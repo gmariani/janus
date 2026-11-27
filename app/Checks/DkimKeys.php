@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Dns\DnsSource;
+use Janus\Dns\DnsSource;
 
 /**
  * Fetches the public keys DKIM signatures point to (<selector>._domainkey.<domain>).

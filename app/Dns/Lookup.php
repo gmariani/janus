@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Dns;
+namespace Janus\Dns;
 
-use EmailReader\Support\Cache;
-use EmailReader\Support\Ip;
+use Janus\Support\Cache;
+use Janus\Support\Ip;
 
 /**
  * Plain-array DNS lookups through public recursive resolvers, asked in

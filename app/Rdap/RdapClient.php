@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Rdap;
+namespace Janus\Rdap;
 
-use EmailReader\Support\Cache;
-use EmailReader\Support\HttpClient;
+use Janus\Support\Cache;
+use Janus\Support\HttpClient;
 
 /**
  * Asks the Regional Internet Registry that holds an IP address (ARIN, RIPE,

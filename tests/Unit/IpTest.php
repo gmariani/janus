@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Tests\Unit;
+namespace Janus\Tests\Unit;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use EmailReader\Support\Ip;
+use Janus\Support\Ip;
 
 final class IpTest extends TestCase
 {

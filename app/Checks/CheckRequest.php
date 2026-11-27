@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Relays\RelayRequest;
-use EmailReader\Support\Ip;
+use Janus\Relays\RelayRequest;
+use Janus\Support\Ip;
 
 /**
  * What the Authentication tab asks the API to check live, from the identities

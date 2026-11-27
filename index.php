@@ -19,8 +19,8 @@ if (PHP_SAPI === 'cli-server') {
 
 $config = require __DIR__ . '/app/bootstrap.php';
 
-use EmailReader\Http\ApiGuard;
-use EmailReader\Http\Vite;
+use Janus\Http\ApiGuard;
+use Janus\Http\Vite;
 
 $base = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/') . '/';
 
@@ -45,7 +45,7 @@ $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCit
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Email Header Analyzer</title>
+    <title>.janus</title>
     <meta name="description" content="Paste an email or drop an .eml/.msg file to see the path it took, whether each hop was encrypted, SPF/DKIM/DMARC results and what every header means.">
     <?php if ($config->googleAnalyticsId) { ?>
         <!-- Google tag (gtag.js) -->

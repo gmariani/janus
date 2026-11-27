@@ -29,7 +29,7 @@ async function post<T>(body: unknown, signal: AbortSignal): Promise<T> {
                 Accept: 'application/json',
                 'Content-Type': 'application/json',
                 // Both headers are required by the API (see app/Http/ApiGuard.php).
-                'X-Requested-With': 'EmailHeaderAnalyzer',
+                'X-Requested-With': 'Janus',
                 'X-Lookup-Token': boot.token,
             },
             body: JSON.stringify(body),

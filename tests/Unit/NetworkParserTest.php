@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Tests\Unit;
+namespace Janus\Tests\Unit;
 
-use EmailReader\Rdap\NetworkParser;
-use EmailReader\Relays\RelayRequest;
+use Janus\Rdap\NetworkParser;
+use Janus\Relays\RelayRequest;
 use PHPUnit\Framework\TestCase;
 
 final class NetworkParserTest extends TestCase

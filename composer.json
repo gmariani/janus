@@ -9,7 +9,7 @@
     },
     "autoload": {
         "psr-4": {
-            "EmailReader\\": "app/"
+            "Janus\\": "app/"
         },
         "exclude-from-classmap": [
             "app/bin/"
@@ -24,7 +24,7 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "EmailReader\\Tests\\": "tests/"
+            "Janus\\Tests\\": "tests/"
         }
     },
     "scripts": {

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Rdap;
+namespace Janus\Rdap;
 
 /**
  * Reads an RDAP IP network record (inetnum / NetRange) into who owns the

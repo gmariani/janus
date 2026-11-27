@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Http;
+namespace Janus\Http;
 
 /**
  * Fixed-window counters stored as small files (no APCu/Redis needed on

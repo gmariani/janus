@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Dns\DnsSource;
+use Janus\Dns\DnsSource;
 
 /**
  * Fetches and validates the From domain's DMARC record (RFC 7489): falls back

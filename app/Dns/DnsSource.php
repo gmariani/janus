@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Dns;
+namespace Janus\Dns;
 
 /**
  * Where the live checks get DNS answers: Lookup in production, fixed records in tests.

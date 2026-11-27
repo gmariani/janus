@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Dns;
+namespace Janus\Dns;
 
 use NetDNS2\Packet\Request;
 use NetDNS2\Packet\Response;

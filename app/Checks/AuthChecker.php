@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Config;
-use EmailReader\Dns\Lookup;
-use EmailReader\Support\Cache;
+use Janus\Config;
+use Janus\Dns\Lookup;
+use Janus\Support\Cache;
 
 /**
  * Runs the live authentication checks for one email: SPF for the sending IP,

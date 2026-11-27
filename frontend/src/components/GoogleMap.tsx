@@ -27,7 +27,7 @@ const AUTH_ERROR = "Map unavailable: the Google Maps key isn't authorised for th
 function loadMaps(key: string): Promise<void> {
     if (window.google?.maps?.Map) return Promise.resolve();
     loader ??= new Promise<void>((resolve, reject) => {
-        const callback = '__emailAnalyzerMapsReady';
+        const callback = '__janusMapsReady';
         (window as unknown as Record<string, () => void>)[callback] = () => resolve();
         const script = document.createElement('script');
         script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, callback, loading: 'async' })}`;

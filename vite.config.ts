@@ -10,7 +10,7 @@ export default defineConfig({
         // msgreader's iconv-lite needs Node's Buffer; the browser's TextDecoder does the same job.
         alias: { 'iconv-lite': '/frontend/src/lib/iconv-shim.ts' },
     },
-    // Relative asset URLs so the site works from a sub-directory (e.g. /projects/email/).
+    // Relative asset URLs so the site works from a sub-directory (e.g. /projects/janus/).
     base: './',
     build: {
         outDir: 'build',

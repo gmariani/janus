@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Relays;
+namespace Janus\Relays;
 
-use EmailReader\Support\Ip;
+use Janus\Support\Ip;
 
 /**
  * What the front-end asks the API to look up: the IP addresses and host names

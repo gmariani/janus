@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Dns;
+namespace Janus\Dns;
 
 /**
  * One raw DNS response (or the reason there wasn't one).

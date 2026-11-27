@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Tests;
+namespace Janus\Tests;
 
-use EmailReader\Dns\DnsSource;
+use Janus\Dns\DnsSource;
 
 /**
  * Fixed DNS answers for tests: ['name|TYPE' => list of records] or a status string.

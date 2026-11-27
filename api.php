@@ -9,4 +9,4 @@ declare(strict_types=1);
 
 $config = require __DIR__ . '/app/bootstrap.php';
 
-(new EmailReader\Http\Api($config))->handle();
+(new Janus\Http\Api($config))->handle();

@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Tests\Unit;
+namespace Janus\Tests\Unit;
 
-use EmailReader\Relays\RelayRequest;
+use Janus\Relays\RelayRequest;
 use PHPUnit\Framework\TestCase;
 
 final class RelayRequestTest extends TestCase

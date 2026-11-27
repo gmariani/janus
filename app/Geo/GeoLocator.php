@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Geo;
+namespace Janus\Geo;
 
 use MaxMind\Db\Reader;
-use EmailReader\Support\Cache;
-use EmailReader\Support\Ip;
+use Janus\Support\Cache;
+use Janus\Support\Ip;
 
 /**
  * IP => approximate location + network operator. Sources, in order:

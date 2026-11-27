@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
-use EmailReader\Dns\DnsSource;
-use EmailReader\Support\Ip;
+use Janus\Dns\DnsSource;
+use Janus\Support\Ip;
 
 /**
  * The sending server's identity as receivers check it: reverse DNS that

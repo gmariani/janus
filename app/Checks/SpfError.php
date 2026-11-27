@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Checks;
+namespace Janus\Checks;
 
 /**
  * Stops SPF evaluation with temperror or permerror (RFC 7208 §2.6.6, §2.6.7).

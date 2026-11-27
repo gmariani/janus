@@ -12,7 +12,7 @@ export function TopBar({ onNew }: { onNew?: () => void }) {
                     }
                 }}>
                     <i className="bi bi-envelope-paper" />
-                    <span>Email Header Analyzer</span>
+                    <span>.janus</span>
                 </a>
                 {onNew && (
                     <button type="button" className="btn btn-outline-light btn-sm ms-auto" onClick={onNew}>

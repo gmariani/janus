@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace EmailReader\Tests\Unit;
+namespace Janus\Tests\Unit;
 
-use EmailReader\Checks\CheckRequest;
-use EmailReader\Checks\DkimKeys;
-use EmailReader\Checks\DmarcCheck;
-use EmailReader\Checks\HostChecks;
-use EmailReader\Checks\SpfEvaluator;
-use EmailReader\Tests\FakeDns;
+use Janus\Checks\CheckRequest;
+use Janus\Checks\DkimKeys;
+use Janus\Checks\DmarcCheck;
+use Janus\Checks\HostChecks;
+use Janus\Checks\SpfEvaluator;
+use Janus\Tests\FakeDns;
 use PHPUnit\Framework\TestCase;
 
 final class AuthChecksTest extends TestCase
