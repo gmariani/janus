@@ -38,7 +38,7 @@ final class Config
 
         $storage = $env('STORAGE_DIR', $rootDir . '/storage');
         $debug = $env('APP_ENV', 'production') === 'development';
-        $appUrl = $env('APP_URL', 'https://mariani.life/projects/janus/');
+        $appUrl = $env('APP_URL', 'https://mariani.life/janus/');
 
         return new self(
             rootDir: $rootDir,

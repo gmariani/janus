@@ -42,6 +42,6 @@ const size = (dir) =>
 console.log(`
 ✓ dist/ is ready (${(size(dist) / 1048576).toFixed(1)} MB)
 
-Upload everything inside dist/ to the site folder (e.g. public_html/projects/janus/).
+Upload everything inside dist/ to the site folder (e.g. public_html/janus/).
 It never contains .env or storage data, so uploading over a live site is safe.
 ${existsSync(join(root, '.env')) ? '' : '\nFirst deploy: also create .env on the server (see .env-sample).\n'}`);

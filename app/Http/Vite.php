@@ -16,7 +16,7 @@ final class Vite
     private const BUILD_DIR = 'build';
 
     /**
-     * @param string $base URL path of the app directory, e.g. "/projects/janus/"
+     * @param string $base URL path of the app directory, e.g. "/janus/"
      */
     public function __construct(private readonly Config $config, private readonly string $base = '/')
     {

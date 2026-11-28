@@ -11,7 +11,7 @@ export default defineConfig({
         // A full path: the dev server's dependency pre-bundling reads a leading "/" as the disk's root, not the project's.
         alias: { 'iconv-lite': decodeURIComponent(new URL('./frontend/src/lib/iconv-shim.ts', import.meta.url).pathname) },
     },
-    // Relative asset URLs so the site works from a sub-directory (e.g. /projects/janus/).
+    // Relative asset URLs so the site works from a sub-directory (e.g. /janus/).
     base: './',
     build: {
         outDir: 'build',

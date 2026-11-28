@@ -51,7 +51,7 @@ Your machine: PHP + Composer and Node 20+, to build.
 npm run package
 ```
 
-Upload the **contents** of `dist/` to the site folder (e.g. `public_html/projects/janus/`). It never contains `.env` or `storage/` data.
+Upload the **contents** of `dist/` to the site folder (e.g. `public_html/janus/`). It never contains `.env` or `storage/` data.
 
 First deploy only:
 
@@ -59,7 +59,7 @@ First deploy only:
 2. Make sure `storage/` is writable by PHP.
 3. Add the monthly GeoIP cron job (or point `GEOIP_CITY_DB` / `GEOIP_ASN_DB` at the Domain Inspector's copies to share them):
    ```
-   0 4 3 * * /usr/local/bin/php /home/<user>/public_html/projects/janus/app/bin/update-geoip.php > /dev/null
+   0 4 3 * * /usr/local/bin/php /home/<user>/public_html/janus/app/bin/update-geoip.php > /dev/null
    ```
 
 Check: the page loads, "Try an example" shows a route, and `…/app/bootstrap.php`, `…/storage/` and `…/.env` return 403.

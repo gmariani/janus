@@ -2,7 +2,7 @@
 
 export interface BootConfig {
     token: string | null;
-    /** URL path of the app, e.g. "/projects/janus/" */
+    /** URL path of the app, e.g. "/janus/" */
     base: string;
     api: string;
     mapsKey: string;
