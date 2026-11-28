@@ -257,7 +257,7 @@ export const SPAMASSASSIN_TESTS: Record<string, string> = {
     HTML_SHORT_LINK_IMG_1: 'Short HTML message that is mostly a linked image',
     HTML_SHORT_LINK_IMG_2: 'Short HTML message that is mostly a linked image',
     HTML_SHORT_LINK_IMG_3: 'Short HTML message that is mostly a linked image',
-    HTML_FONT_LOW_CONTRAST: 'Text in a colour close to the background (hidden text)',
+    HTML_FONT_LOW_CONTRAST: 'Text in a color close to the background (hidden text)',
     HTML_FONT_SIZE_LARGE: 'Uses a very large font',
     HTML_FONT_SIZE_HUGE: 'Uses a huge font',
     HTML_MIME_NO_HTML_TAG: 'HTML part with no <html> tag',
@@ -477,7 +477,7 @@ export const mimecastScore: Explainer = (field) => ({ facts: fact('Spam score', 
 /**
  * OVH's X-VR-SPAMCAUSE is lightly scrambled: two letters per character, their codes summed,
  * minus "x", minus 16 for each step a letter c–h is from "g". Algorithm as decoded in
- * decode-spam-headers by Mariusz Banach (github.com/mgeeky/decode-spam-headers, MIT licence).
+ * decode-spam-headers by Mariusz Banach (github.com/mgeeky/decode-spam-headers, MIT license).
  */
 export function decodeSpamcause(value: string): string | null {
     const text = value.replace(/\s+/g, '');

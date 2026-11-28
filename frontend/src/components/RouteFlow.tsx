@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { delayLabel, formatInZone, formatLocal } from '../lib/format';
 import { describeProtocol } from '../lib/received';
 import type { Hop } from '../lib/route';
@@ -7,22 +7,108 @@ import { securityIcon } from './facts';
 import { DomainLink, IpLabel, useLookup } from './links';
 import { Tip } from './ui';
 
+/** A wrapped arrow, drawn over the flow: from the end of one row round to the left side of the next row's first stop. */
+interface Turn {
+    d: string;
+    head: string;
+    color: string;
+    dashed: boolean;
+}
+
 /**
  * The simplified path: origin → each receiving server, with what each link
- * between them used (TLS or not, protocol, delay). Wraps on narrow screens.
+ * between them used (TLS or not, protocol, delay). Each stop travels with the
+ * link leaving it, so a row always ends on an arrow; when the flow wraps, that
+ * arrow turns back under the row and into the left of the next one.
+ * Narrow screens show a vertical timeline instead.
  */
 export function RouteFlow({ stops, compact = false }: { stops: Stop[]; compact?: boolean }) {
+    const ref = useRef<HTMLOListElement>(null);
+    const [turns, setTurns] = useState<{ wrapped: number[]; paths: Turn[] }>({ wrapped: [], paths: [] });
+
+    useLayoutEffect(() => {
+        const ol = ref.current;
+        if (!ol) return;
+        const measure = () => {
+            const next = measureTurns(ol);
+            setTurns((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+        };
+        measure();
+        // Rows change with the width, and with stops growing as locations load in.
+        const observer = new ResizeObserver(measure);
+        observer.observe(ol);
+        for (const child of ol.children) observer.observe(child);
+        return () => observer.disconnect();
+    }, [stops, compact]);
+
     if (!stops.length) return <p className="text-body-secondary">No Received headers: there's no route to show. (Headers pasted from a sent-items copy often have none.)</p>;
     return (
-        <ol className={`route-flow ${compact ? 'route-flow--compact' : ''}`} aria-label="Route the message took">
-            {stops.map((stop, i) => (
-                <Fragment key={i}>
-                    {stop.hopIn ? <Link hop={stop.hopIn} compact={compact} /> : i > 0 && stops[i - 1].original === 'record-only' && <UnrecordedLink />}
-                    <StopNode stop={stop} number={i + 1} last={i === stops.length - 1} compact={compact} />
-                </Fragment>
-            ))}
+        <ol ref={ref} className={`route-flow ${compact ? 'route-flow--compact' : ''}`} aria-label="Route the message took">
+            {stops.map((stop, i) => {
+                const next = stops[i + 1];
+                const wrapped = turns.wrapped.includes(i);
+                return (
+                    <li key={i} className="route-seg">
+                        <StopNode stop={stop} number={i + 1} last={!next} compact={compact} />
+                        {next && (next.hopIn ? <Link hop={next.hopIn} compact={compact} wrapped={wrapped} /> : stop.original === 'record-only' && <UnrecordedLink wrapped={wrapped} />)}
+                    </li>
+                );
+            })}
+            {turns.paths.length > 0 && (
+                <svg className="route-turns" aria-hidden="true">
+                    {turns.paths.map((t, i) => (
+                        <g key={i} style={{ color: t.color }}>
+                            <path d={t.d} fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray={t.dashed ? '4 3' : undefined} />
+                            <polygon points={t.head} fill="currentColor" />
+                        </g>
+                    ))}
+                </svg>
+            )}
         </ol>
     );
+}
+
+/**
+ * Where a row ends on an arrow and the next stop starts a new row: the path
+ * from that arrow, right, down into the gap between the rows, left past the
+ * first stop, down, and right into that stop's left side.
+ */
+function measureTurns(ol: HTMLOListElement): { wrapped: number[]; paths: Turn[] } {
+    const none = { wrapped: [], paths: [] };
+    // The vertical timeline (narrow screens) never wraps.
+    if (getComputedStyle(ol).flexDirection === 'column') return none;
+    const o = ol.getBoundingClientRect();
+    const segs = [...ol.children].filter((c): c is HTMLElement => c.classList.contains('route-seg'));
+    const wrapped: number[] = [];
+    const paths: Turn[] = [];
+    segs.forEach((seg, i) => {
+        const next = segs[i + 1];
+        if (!next || next.offsetTop <= seg.offsetTop + 1) return;
+        const link = seg.querySelector<HTMLElement>('.route-link');
+        const arrow = link?.querySelector<HTMLElement>('.route-arrow');
+        const stop = next.querySelector<HTMLElement>('.route-stop');
+        if (!link || !arrow || !stop) return;
+        const a = arrow.getBoundingClientRect();
+        const s = stop.getBoundingClientRect();
+        const rowTop = seg.getBoundingClientRect().top;
+        const rowBottom = Math.max(...segs.filter((x) => x.offsetTop === seg.offsetTop).map((x) => x.getBoundingClientRect().bottom));
+        const x0 = a.left - o.left;
+        const y0 = a.top - o.top;
+        const xRight = a.right - o.left + 6;
+        const yGap = (rowBottom + s.top) / 2 - o.top;
+        const xLeft = s.left - o.left - 14;
+        // Into the next stop at the same height the arrow left its row, kept inside the stop.
+        const yIn = Math.min(s.top + (a.top - rowTop), s.bottom - 12) - o.top;
+        const xIn = s.left - o.left;
+        wrapped.push(i);
+        paths.push({
+            d: `M${x0},${y0}H${xRight}V${yGap}H${xLeft}V${yIn}H${xIn - 6}`,
+            head: `${xIn},${yIn} ${xIn - 7},${yIn - 4} ${xIn - 7},${yIn + 4}`,
+            color: getComputedStyle(link).color,
+            dashed: link.classList.contains('route-link--unrecorded'),
+        });
+    });
+    return { wrapped, paths };
 }
 
 function StopNode({ stop, number, last, compact }: { stop: Stop; number: number; last: boolean; compact: boolean }) {
@@ -34,7 +120,7 @@ function StopNode({ stop, number, last, compact }: { stop: Stop; number: number;
         ? `Microsoft 365 recorded this as the server that really sent the message, before it passed through a gateway on its way in (Enhanced Filtering, X-MS-Exchange-ExternalOriginalInternetSender).${stop.original === 'record-only' ? " It isn't in the Received headers." : ''} It's the one whose network to report.`
         : "The last server outside the recipient's provider: it handed the message over. Its address can't be faked by the sender; it's the one SPF and reverse DNS check, and whose network to report.";
     return (
-        <li className={`route-stop ${number === 1 ? 'route-stop--origin' : ''} ${last ? 'route-stop--last' : ''} ${stop.sender ? 'route-stop--sender' : ''}`}>
+        <div className={`route-stop ${number === 1 ? 'route-stop--origin' : ''} ${last ? 'route-stop--last' : ''} ${stop.sender ? 'route-stop--sender' : ''}`}>
             <div className="route-stop-head">
                 <span className="route-step">{number}</span>
                 {stop.sender ? (
@@ -79,15 +165,15 @@ function StopNode({ stop, number, last, compact }: { stop: Stop; number: number;
                     {stop.localHops.map((h) => `${h.by?.name && h.by.name.toLowerCase() !== stop.name?.toLowerCase() ? h.by.name : (h.protocol ?? 'local')}${h.delay !== null ? ` (${delayLabel(h.delay)})` : ''}`).join(', ')}
                 </div>
             )}
-        </li>
+        </div>
     );
 }
 
 /** Between Microsoft's recorded original sender and the first Received hop: nothing in the headers says how it got there. */
-function UnrecordedLink() {
+function UnrecordedLink({ wrapped }: { wrapped: boolean }) {
     const label = "Not in the Received headers: the message went from the original sender to the gateway, but no header records how.";
     return (
-        <li className="route-link route-link--unrecorded link-unknown" aria-label={label}>
+        <div className={`route-link route-link--unrecorded link-unknown ${wrapped ? 'route-link--wrapped' : ''}`} aria-label={label}>
             <Tip label={label}>
                 <div className="route-link-inner">
                     <i className="bi bi-question-circle route-link-icon" />
@@ -95,11 +181,11 @@ function UnrecordedLink() {
                     <span className="route-arrow" aria-hidden="true" />
                 </div>
             </Tip>
-        </li>
+        </div>
     );
 }
 
-function Link({ hop, compact }: { hop: Hop; compact: boolean }) {
+function Link({ hop, compact, wrapped }: { hop: Hop; compact: boolean; wrapped: boolean }) {
     const s = securityIcon(hop.security);
     // Only the version fits on the arrow; the cipher goes in the tooltip.
     const tls = hop.tls ? hop.tls.version || hop.tls.note || 'TLS' : null;
@@ -113,7 +199,7 @@ function Link({ hop, compact }: { hop: Hop; compact: boolean }) {
         .filter(Boolean)
         .join('\n');
     return (
-        <li className={`route-link ${s.className}`} aria-label={details}>
+        <div className={`route-link ${s.className} ${wrapped ? 'route-link--wrapped' : ''}`} aria-label={details}>
             <Tip label={details}>
                 <div className="route-link-inner">
                     <i className={`bi ${s.icon} route-link-icon`} />
@@ -124,6 +210,6 @@ function Link({ hop, compact }: { hop: Hop; compact: boolean }) {
                     <span className="route-arrow" aria-hidden="true" />
                 </div>
             </Tip>
-        </li>
+        </div>
     );
 }

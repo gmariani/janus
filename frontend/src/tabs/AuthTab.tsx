@@ -36,23 +36,21 @@ export function AuthTab({ analysis, live, onRetry }: { analysis: Analysis; live:
 
     return (
         <>
-            <AuthOverview analysis={analysis} live={live} />
+            <SectionTitle>Overview</SectionTitle>
+            <AuthOverview analysis={analysis} live={live} verdict />
 
-            <div className="mt-5">
-                <Await state={live} label="Checking SPF, DKIM keys, DMARC and the sending server" onRetry={onRetry}>
-                    {(data) => (
-                        <>
-                            <LiveNote live={data} />
-                            <SpfSection analysis={analysis} live={data} />
-                            <DkimSection analysis={analysis} live={data} explained={explained} />
-                            <DmarcSection analysis={analysis} live={data} />
-                            <ServerSection live={data} />
-                        </>
-                    )}
-                </Await>
-            </div>
+            <Await state={live} label="Checking SPF, DKIM keys, DMARC and the sending server" onRetry={onRetry}>
+                {(data) => (
+                    <>
+                        <SpfSection analysis={analysis} live={data} />
+                        <DkimSection analysis={analysis} live={data} explained={explained} />
+                        <DmarcSection analysis={analysis} live={data} />
+                        <ServerSection live={data} />
+                    </>
+                )}
+            </Await>
 
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 Recorded by servers <HelpButton>The raw results servers wrote into the headers. Each server that checks SPF, DKIM and DMARC can add an Authentication-Results header; the topmost was added last, normally by your own provider: that's the one to trust. Lower ones may have been added (or forged) earlier on the path.</HelpButton>
             </SectionTitle>
             <div className="bd-group row">
@@ -82,7 +80,7 @@ export function AuthTab({ analysis, live, onRetry }: { analysis: Analysis; live:
             </div>
             {live.status === 'error' && auth.dkim.length > 0 && (
                 <>
-                    <SectionTitle className="mt-5">DKIM signatures</SectionTitle>
+                    <SectionTitle>DKIM signatures</SectionTitle>
                     <div className="bd-group row">
                         {auth.dkim.map((sig, i) => (
                             <HeaderBlock key={i} explained={explained(sig.header)} title={`${sig.domain ?? 'Unknown domain'}${sig.selector ? ` · selector ${sig.selector}` : ''}`} />
@@ -94,75 +92,92 @@ export function AuthTab({ analysis, live, onRetry }: { analysis: Analysis; live:
     );
 }
 
-/** Plain-English conclusion first, then SPF / DKIM / DMARC side by side. Shown on the Summary too. */
-export function AuthOverview({ analysis: recorded, live }: { analysis: Analysis; live: AsyncState<LiveAuth> }) {
+/** The plain-English conclusion: did the From domain hold up? With the live checks once they're in. */
+export function authVerdict(recorded: Analysis, live: AsyncState<LiveAuth>) {
+    const data = live.status === 'ready' ? live.data : null;
+    const { conflicts } = checkedAuth(recorded.auth, data);
+    // The headline still says what the headers claimed, and that it doesn't hold up.
+    return authHeadline({ ...recorded, auth: withLive(recorded.auth, data) }, conflicts);
+}
+
+/** The verdict as one line: a badge, then why. */
+export function AuthVerdict({ analysis, live }: { analysis: Analysis; live: AsyncState<LiveAuth> }) {
+    const headline = authVerdict(analysis, live);
+    return (
+        <div className="auth-verdict">
+            <Badge bg={headline.variant}>
+                <i className={`bi ${headline.icon} me-1`} />
+                {headline.title.replace(/\.$/, '')}
+            </Badge>
+            <span>{headline.text}</span>
+        </div>
+    );
+}
+
+/**
+ * SPF / DKIM / DMARC as three cells of one section, with the verdict above
+ * them when it isn't shown elsewhere, and notes and `footer` under them.
+ */
+export function AuthOverview({ analysis: recorded, live, verdict = false, footer }: { analysis: Analysis; live: AsyncState<LiveAuth>; verdict?: boolean; footer?: ReactNode }) {
     // Fill in what no server recorded with this page's own live checks.
     const data = live.status === 'ready' ? live.data : null;
     const now = data ? liveVerdicts(recorded.auth, data) : null;
     // A recorded pass that can't be backed up isn't shown as a pass: the cards show what checks out now.
     const { auth, conflicts } = checkedAuth(recorded.auth, data);
-    // The headline still says what the headers claimed, and that it doesn't hold up.
-    const headline = authHeadline({ ...recorded, auth: withLive(recorded.auth, data) }, conflicts);
     const conflicted = (method: AuthConflict['method']) => conflicts.some((c) => c.method === method);
-    const from = auth.fromDomain;
     const viaArc = [auth.spf.source, auth.dkimVerdict.source, auth.dmarc.source].find((s) => s && s.arc !== null);
     const nowState = (v: { verdict: Verdict } | null | undefined, why: string): LiveState =>
         live.status === 'loading' || live.status === 'idle' ? { status: 'pending' } : live.status === 'error' ? { status: 'failed', why: live.error } : v ? { status: 'done', verdict: v.verdict } : { status: 'failed', why };
-    return (
+
+    const cards = (
         <>
-            <Alert variant={headline.variant} className="d-flex gap-2 align-items-start">
-                <i className={`bi ${headline.icon} fs-5`} />
-                <div>
-                    <strong>{headline.title}</strong> {headline.text}
-                </div>
-            </Alert>
-            <div className="row g-4">
-                <AuthCard
-                    title={<abbr title="Sender Policy Framework">SPF</abbr>}
-                    verdict={auth.spf.verdict}
-                    recorded={recorded.auth.spf}
-                    conflict={conflicted('SPF')}
-                    now={nowState(now?.spf, 'no public IP for the sending server')}
-                    help="SPF: the domain in the envelope sender (Return-Path) publishes which servers may send for it. The receiver checks the IP of the server that connected against that list."
-                >
-                    <SpfText auth={auth} />
-                    {auth.spf.verdict === 'pass' && <Aligned ok={auth.spf.aligned} domain={auth.spf.domain} from={from} />}
-                </AuthCard>
-                <AuthCard
-                    title={<abbr title="DomainKeys Identified Mail">DKIM</abbr>}
-                    verdict={auth.dkimVerdict.verdict}
-                    recorded={recorded.auth.dkimVerdict}
-                    conflict={conflicted('DKIM')}
-                    now={nowState(now?.dkimVerdict, 'no signature to check')}
-                    help="DKIM: a signature made with a key the signing domain publishes in DNS. A valid one proves that domain sent (or approved) the message and that the signed parts weren't changed."
-                >
-                    <DkimText auth={auth} />
-                    {auth.dkimVerdict.verdict === 'pass' && <Aligned ok={auth.dkimVerdict.aligned} domain={auth.dkimVerdict.domains.join(', ')} from={from} />}
-                </AuthCard>
-                <AuthCard
-                    title={<abbr title="Domain-based Message Authentication, Reporting & Conformance">DMARC</abbr>}
-                    verdict={auth.dmarc.verdict}
-                    recorded={recorded.auth.dmarc}
-                    conflict={conflicted('DMARC')}
-                    now={nowState(now?.dmarc, 'the DNS lookup failed')}
-                    help="DMARC passes when SPF or DKIM passed for a domain matching the From address. The From domain's policy says what receivers should do when it fails: none, quarantine (spam folder) or reject."
-                >
-                    <DmarcText auth={auth} />
-                </AuthCard>
-            </div>
+            <AuthCard
+                title={<abbr title="Sender Policy Framework">SPF</abbr>}
+                verdict={auth.spf.verdict}
+                recorded={recorded.auth.spf}
+                conflict={conflicted('SPF')}
+                now={nowState(now?.spf, 'no public IP for the sending server')}
+                help="SPF: the domain in the envelope sender (Return-Path) publishes which servers may send for it. The receiver checks the IP of the server that connected against that list."
+            >
+                <SpfText auth={auth} />
+            </AuthCard>
+            <AuthCard
+                title={<abbr title="DomainKeys Identified Mail">DKIM</abbr>}
+                verdict={auth.dkimVerdict.verdict}
+                recorded={recorded.auth.dkimVerdict}
+                conflict={conflicted('DKIM')}
+                now={nowState(now?.dkimVerdict, 'no signature to check')}
+                help="DKIM: a signature made with a key the signing domain publishes in DNS. A valid one proves that domain sent (or approved) the message and that the signed parts weren't changed."
+            >
+                <DkimText auth={auth} />
+            </AuthCard>
+            <AuthCard
+                title={<abbr title="Domain-based Message Authentication, Reporting & Conformance">DMARC</abbr>}
+                verdict={auth.dmarc.verdict}
+                recorded={recorded.auth.dmarc}
+                conflict={conflicted('DMARC')}
+                now={nowState(now?.dmarc, 'the DNS lookup failed')}
+                help="DMARC passes when SPF or DKIM passed for a domain matching the From address. The From domain's policy says what receivers should do when it fails: none, quarantine (spam folder) or reject."
+            >
+                <DmarcText auth={auth} />
+            </AuthCard>
+        </>
+    );
+    const notes = (
+        <>
             {conflicts.length > 0 && (
-                <Alert variant={conflicts.some((c) => c.strong) ? 'danger' : 'warning'} className="mt-3 mb-0 py-2">
-                    <strong>What the email says doesn't match what can be checked now.</strong>
+                <Alert variant={conflicts.some((c) => c.strong) ? 'danger' : 'warning'} className="mb-0 py-2">
+                    <strong>Recorded results don't match the live checks</strong>
                     <ul className="mb-0 mt-1 ps-3">
                         {conflicts.map((c) => (
-                            <li key={c.text}>{c.text}</li>
+                            <li key={c.text}>{c.short}</li>
                         ))}
                     </ul>
-                    {conflicts.some((c) => c.strong) && (
-                        <div className="small mt-1">
-                            Results in ARC headers are written by a server along the way, often on the sender's side, and this page doesn't verify their seal. A sender can add whatever results it likes, so treat the recorded pass as unproven.
-                        </div>
-                    )}
+                    <div className="small mt-1">
+                        {conflicts.some((c) => c.strong)
+                            ? "Recorded by a server along the way whose results this page can't verify (ARC or forwarded headers): treat the pass as unproven."
+                            : 'Likely cause: DNS records or keys changed since it was sent.'}
+                    </div>
                 </Alert>
             )}
             {viaArc && (
@@ -173,101 +188,154 @@ export function AuthOverview({ analysis: recorded, live }: { analysis: Analysis;
             )}
         </>
     );
+
+    return (
+        <section className="frame-section">
+            {verdict && (
+                <div className="cells-head">
+                    <AuthVerdict analysis={recorded} live={live} />
+                    {/* What the live checks here and in the sections below were run against. */}
+                    {data && <LiveNote live={data} />}
+                </div>
+            )}
+            <div className="cell-row">{cards}</div>
+            {(conflicts.length > 0 || viaArc || footer) && (
+                <div className="cells-foot">
+                    {notes}
+                    {footer}
+                </div>
+            )}
+        </section>
+    );
 }
 
 type Auth = Analysis['auth'];
 
 const Domain = ({ d }: { d: string | null }) => (d ? <DomainLink domain={d} /> : <Muted>unknown</Muted>);
 
+/**
+ * A check's findings as short points, each marked good, bad, a warning or
+ * neutral, so the card reads at a glance; `label` points are plain facts.
+ */
+type Point = { tone: 'good' | 'bad' | 'warn' | 'muted'; text: ReactNode } | { label: string; text: ReactNode };
+
+const POINT_ICON = { good: 'bi-check-circle-fill text-success', bad: 'bi-x-circle-fill text-danger', warn: 'bi-exclamation-triangle-fill text-warning', muted: 'bi-dash-circle text-body-secondary' };
+
+function Points({ items }: { items: (Point | null | false)[] }) {
+    return (
+        <ul className="auth-points">
+            {items.filter((p): p is Point => !!p).map((p, i) =>
+                'label' in p ? (
+                    <li key={i}>
+                        <span className="auth-point-label">{p.label}</span>
+                        <span>{p.text}</span>
+                    </li>
+                ) : (
+                    <li key={i}>
+                        <i className={`bi ${POINT_ICON[p.tone]}`} />
+                        <span>{p.text}</span>
+                    </li>
+                ),
+            )}
+        </ul>
+    );
+}
+
+/** Whether a passing check vouches for the From address. */
+const matchPoint = (ok: boolean, from: string | null): Point | null => (!from ? null : ok ? { tone: 'good', text: 'Matches the From domain' } : { tone: 'warn', text: <>Not the From domain ({from})</> });
+
+const Domains = ({ ds }: { ds: string[] }) => (
+    <>
+        {ds.map((d, i) => (
+            <span key={d}>
+                {i > 0 && ', '}
+                <DomainLink domain={d} />
+            </span>
+        ))}
+    </>
+);
+
 function SpfText({ auth }: { auth: Auth }) {
-    const { verdict, domain, ip } = auth.spf;
-    const server = ip ? <code>{ip}</code> : 'the sending server';
+    const { verdict, domain, ip, aligned } = auth.spf;
+    const server = ip ? <code>{ip}</code> : 'Sending server';
+    const domainPoint: Point = { label: 'Domain', text: <Domain d={domain} /> };
     switch (verdict) {
         case 'pass':
-            return <div>{server} is allowed to send for <Domain d={domain} />.</div>;
+            return <Points items={[domainPoint, { tone: 'good', text: <>{server} allowed to send</> }, matchPoint(aligned, auth.fromDomain)]} />;
         case 'fail':
-            return <div className="text-danger"><Domain d={domain} /> says {server} may <strong>not</strong> send for it.</div>;
+            return <Points items={[domainPoint, { tone: 'bad', text: <>{server} not allowed to send</> }]} />;
         case 'softfail':
-            return <div className="text-warning"><Domain d={domain} /> says {server} probably isn't allowed to send for it.</div>;
+            return <Points items={[domainPoint, { tone: 'warn', text: <>{server} probably not allowed (soft fail)</> }]} />;
         case 'neutral':
-            return <div><Domain d={domain} /> makes no claim about {server}.</div>;
+            return <Points items={[domainPoint, { tone: 'muted', text: <>No claim about {server}</> }]} />;
         case 'none':
-            return <div><Domain d={domain} /> publishes no SPF record, so nothing says which servers may send for it.</div>;
+            return <Points items={[domainPoint, { tone: 'muted', text: 'No SPF record' }]} />;
         case 'error':
-            return <div className="text-warning">The check failed with an error (a broken SPF record or a DNS problem) for <Domain d={domain} />.</div>;
+            return <Points items={[domainPoint, { tone: 'warn', text: 'Check errored: broken record or DNS problem' }]} />;
         default:
-            return <div className="text-body-secondary">Not checked{domain ? <> for <Domain d={domain} /></> : null}: the email has no result and the live check couldn't run.</div>;
+            return <Points items={[domain ? domainPoint : null, { tone: 'muted', text: 'Not checked' }]} />;
     }
 }
 
 function DkimText({ auth }: { auth: Auth }) {
-    const { verdict, domains, failed } = auth.dkimVerdict;
-    const list = (ds: string[]) => ds.map((d, i) => (
-        <span key={d}>
-            {i > 0 && ', '}
-            <DomainLink domain={d} />
-        </span>
-    ));
+    const { verdict, domains, failed, aligned } = auth.dkimVerdict;
+    const signedBy: Point | null = domains.length ? { label: 'Signed by', text: <Domains ds={domains} /> } : null;
+    const otherFailed: Point | null = failed.length ? { tone: 'warn', text: <>Signature by <Domains ds={failed} /> didn't verify</> } : null;
     switch (verdict) {
         case 'pass':
-            return (
-                <div>
-                    Signed by {list(domains)}; the signed content arrived unchanged.
-                    {failed.length > 0 && <div className="small text-body-secondary">Another signature (by {list(failed)}) didn't verify.</div>}
-                </div>
-            );
+            return <Points items={[signedBy, { tone: 'good', text: 'Content unchanged' }, matchPoint(aligned, auth.fromDomain), otherFailed]} />;
         case 'fail':
-            return <div className="text-danger">The signature{failed.length ? <> by {list(failed)}</> : null} didn't verify: the message was changed after signing, or the signature is fake.</div>;
+            return <Points items={[failed.length ? { label: 'Signed by', text: <Domains ds={failed} /> } : signedBy, { tone: 'bad', text: 'Signature invalid: changed or forged' }]} />;
         case 'none':
-            return <div>The message isn't signed.</div>;
+            return <Points items={[{ tone: 'muted', text: 'Not signed' }]} />;
         case 'neutral':
-            return <div className="text-warning">Signed by {list(domains)}: the signature is valid, but this copy's body differs from what was signed (often a modified copy, not a forgery).</div>;
+            return <Points items={[signedBy, { tone: 'good', text: 'Signature valid' }, { tone: 'warn', text: 'Body changed since signing' }]} />;
         case 'unknown':
-            return <div className="text-body-secondary">Signed by {list(domains)}, but the email has no result and the live check couldn't run.</div>;
+            return <Points items={[signedBy, { tone: 'muted', text: 'Not checked' }]} />;
         default:
-            return <div className="text-warning">The signature couldn't be checked ({verdict}).</div>;
+            return <Points items={[signedBy, { tone: 'warn', text: <>Couldn't check ({verdict})</> }]} />;
     }
 }
 
 function DmarcText({ auth }: { auth: Auth }) {
     const { verdict, policy } = auth.dmarc;
-    const from = <Domain d={auth.fromDomain} />;
-    const policyText = policy ? <div className="small">Published policy: <strong>{policy}</strong></div> : null;
+    const domainPoint: Point = { label: 'Domain', text: <Domain d={auth.fromDomain} /> };
+    const policyPoint: Point | null = policy ? { label: 'Policy', text: policy } : null;
     switch (verdict) {
         case 'pass':
-            return <div>SPF or DKIM passed for {from}, the From domain.{policyText}</div>;
+            return <Points items={[domainPoint, { tone: 'good', text: 'SPF or DKIM matches the From domain' }, policyPoint]} />;
         case 'fail':
-            return <div className="text-danger">Neither SPF nor DKIM passed for {from}, the From domain.{policyText}</div>;
+            return <Points items={[domainPoint, { tone: 'bad', text: 'Neither SPF nor DKIM matches the From domain' }, policyPoint]} />;
         case 'none':
-            return <div>{from} publishes no DMARC policy, so receivers don't check that its address is used legitimately.</div>;
+            return <Points items={[domainPoint, { tone: 'muted', text: 'No DMARC policy' }]} />;
         case 'unknown':
-            return <div className="text-body-secondary">Not checked for {from}: the email has no result and the live check couldn't run.</div>;
+            return <Points items={[domainPoint, { tone: 'muted', text: 'Not checked' }]} />;
         default:
-            return <div className="text-warning">The DMARC check for {from} ended with "{verdict}".{policyText}</div>;
+            return <Points items={[domainPoint, { tone: 'warn', text: <>Ended with "{verdict}"</> }, policyPoint]} />;
     }
 }
 
-function authHeadline({ auth }: Analysis, conflicts: AuthConflict[] = []): { variant: string; icon: string; title: string; text: string } {
+function authHeadline({ auth }: Analysis, conflicts: AuthConflict[] = []): { variant: string; icon: string; title: string; text: string; short: string } {
     const domain = auth.fromDomain ?? 'the From domain';
     // A recorded pass that doesn't hold up can't be the headline.
     if (auth.dmarc.verdict === 'pass' && conflicts.some((c) => c.strong)) {
-        return { variant: 'danger', icon: 'bi-shield-exclamation', title: 'Unproven.', text: `The headers claim this passed DMARC for ${domain}, but the claim doesn't hold up when checked now (see below). Treat the From address as possibly forged.` };
+        return { variant: 'danger', icon: 'bi-shield-exclamation', title: 'Unproven.', text: `The headers claim this passed DMARC for ${domain}, but the claim doesn't hold up when checked now (see below). Treat the From address as possibly forged.`, short: "Claims a DMARC pass that doesn't hold up now" };
     }
     const policy = auth.dmarc.policy ? ` Its published policy is "${auth.dmarc.policy}".` : '';
     if (auth.dmarc.verdict === 'pass') {
-        return { variant: 'success', icon: 'bi-patch-check-fill', title: 'Verified.', text: `This message really comes from ${domain}: it passed DMARC, so the From domain wasn't forged. (A hacked account at ${domain} would still pass.)` };
+        return { variant: 'success', icon: 'bi-patch-check-fill', title: 'Verified.', text: `This message really comes from ${domain}: it passed DMARC, so the From domain wasn't forged. (A hacked account at ${domain} would still pass.)`, short: 'DMARC passed' };
     }
     if (auth.dmarc.verdict === 'fail') {
-        return { variant: 'danger', icon: 'bi-x-octagon-fill', title: 'Failed.', text: `This message could not be verified as coming from ${domain}. Treat the From address as forged.${policy}` };
+        return { variant: 'danger', icon: 'bi-x-octagon-fill', title: 'Failed.', text: `This message could not be verified as coming from ${domain}. Treat the From address as forged.${policy}`, short: `DMARC failed${auth.dmarc.policy ? ` (policy: ${auth.dmarc.policy})` : ''}` };
     }
     if (auth.spf.aligned || auth.dkimVerdict.aligned) {
         const how = [auth.spf.aligned ? 'SPF' : null, auth.dkimVerdict.aligned ? 'DKIM' : null].filter(Boolean).join(' and ');
-        return { variant: 'info', icon: 'bi-check-circle-fill', title: 'Probably genuine.', text: `${how} passed for ${domain}, though no DMARC result was recorded.` };
+        return { variant: 'info', icon: 'bi-check-circle-fill', title: 'Probably genuine.', text: `${how} passed for ${domain}, though no DMARC result was recorded.`, short: `${how} passed, no DMARC` };
     }
     if (auth.spf.verdict === 'unknown' && auth.dkimVerdict.verdict !== 'pass' && auth.dkimVerdict.verdict !== 'fail' && auth.dmarc.verdict === 'unknown') {
-        return { variant: 'secondary', icon: 'bi-question-circle-fill', title: 'Not checked.', text: `No server recorded SPF, DKIM or DMARC results, so nothing proves this came from ${domain}.` };
+        return { variant: 'secondary', icon: 'bi-question-circle-fill', title: 'Not checked.', text: `No server recorded SPF, DKIM or DMARC results, so nothing proves this came from ${domain}.`, short: 'No SPF, DKIM or DMARC results' };
     }
-    return { variant: 'warning', icon: 'bi-exclamation-triangle-fill', title: 'Not verified.', text: `The checks that passed were for other domains, not ${domain}. The From address could be forged.` };
+    return { variant: 'warning', icon: 'bi-exclamation-triangle-fill', title: 'Not verified.', text: `The checks that passed were for other domains, not ${domain}. The From address could be forged.`, short: 'Passed only for other domains' };
 }
 
 type LiveState = { status: 'pending' } | { status: 'failed'; why: string } | { status: 'done'; verdict: Verdict };
@@ -279,11 +347,11 @@ type LiveState = { status: 'pending' } | { status: 'failed'; why: string } | { s
 function AuthCard({ title, verdict, recorded, conflict, now, help, children }: { title: ReactNode; verdict: Verdict; recorded: { verdict: Verdict; source: VerdictSource | null }; conflict: boolean; now: LiveState; help: string; children: ReactNode }) {
     const inEmail = recorded.verdict !== 'unknown';
     return (
-        <div className="col-md-4">
+        <div className="cell cell--third">
             <h3>
                 {title} <VerdictBadge verdict={verdict} className="ms-1 align-middle fs-6" /> <HelpButton>{help}</HelpButton>
             </h3>
-            <div className="alert alert-light mb-0">
+            <div>
                 {children}
                 <dl className="auth-sources">
                     <dt>In the email</dt>
@@ -325,17 +393,6 @@ const VERDICT_TONE: Partial<Record<Verdict, string>> = { pass: 'text-success', f
 
 function VerdictWord({ verdict }: { verdict: Verdict }) {
     return <span className={VERDICT_TONE[verdict] ?? ''}>{VERDICT_BADGE[verdict].label}</span>;
-}
-
-/** Only shown once a check passed: does the domain it vouches for match the From address? */
-function Aligned({ ok, domain, from }: { ok: boolean; domain: string | null; from: string | null }) {
-    if (!from) return null;
-    return (
-        <div className={`small mt-1 ${ok ? 'text-success' : 'text-warning'}`}>
-            <i className={`bi ${ok ? 'bi-check-circle-fill' : 'bi-exclamation-circle'} me-1`} />
-            {ok ? `Matches the From domain (${from}).` : `${domain ?? 'That domain'} isn't the From domain (${from}), so this doesn't vouch for the From address.`}
-        </div>
-    );
 }
 
 function HeaderBlock({ explained, title }: { explained: ExplainedHeader | undefined; title: string }) {

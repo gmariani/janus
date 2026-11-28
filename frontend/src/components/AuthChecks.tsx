@@ -9,7 +9,7 @@ import { mailFromDomain, type LiveAuth, type LiveDkim } from '../lib/liveAuth';
 import type { DmarcCheck, SpfNode, SpfResult } from '../types';
 import { FactList, TONE_CLASS } from './facts';
 import { DomainLink, IpLabel } from './links';
-import { CodeBlock, CopyButton, HelpButton, Muted, SectionTitle } from './ui';
+import { CodeBlock, HelpButton, Muted, SectionTitle } from './ui';
 
 // ------------------------------------------------------------ Shared bits
 
@@ -21,7 +21,7 @@ const ICON: Record<Tone, string> = {
     muted: 'bi-dash-circle',
 };
 
-/** One finding, mail-tester style: an icon and a sentence. */
+/** One finding, mail-tester style: an icon and a short result. */
 function Status({ tone, children }: { tone: Tone; children: ReactNode }) {
     return (
         <div className={`check-status ${TONE_CLASS[tone]}`}>
@@ -38,15 +38,6 @@ function Recorded({ result, source }: { result: AuthResult | null; source: strin
         <span className={v === 'pass' ? 'text-success' : v === 'fail' ? 'text-danger' : 'text-warning'}>
             {result.result}
             {source && <span className="text-body-secondary"> by {source}</span>}
-        </span>
-    );
-}
-
-function Record({ text }: { text: string }) {
-    return (
-        <span className="d-inline-flex align-items-start">
-            <code className="text-break">{text}</code>
-            <CopyButton text={text} />
         </span>
     );
 }
@@ -77,12 +68,19 @@ function recorded(analysis: Analysis, method: string, domain?: string | null): {
 
 export function LiveNote({ live }: { live: LiveAuth }) {
     return (
-        <p className="small text-body-secondary mb-3">
+        <p className="small text-body-secondary mt-2 mb-0">
             <i className="bi bi-broadcast me-1" />
             Checked live against today's DNS ({formatLocal(Date.parse(live.checks.checkedAt))}){' '}
             <HelpButton>For an older message, records and keys may have changed since it was sent; the receiving server's own results show what it saw on arrival.</HelpButton>
         </p>
     );
+}
+
+/** Record tags (p=none, rua=), policy names and domain names in italics, so they read as terms, not prose. */
+const TERM = /([a-z]{1,5}=[\w%.-]*|\b(?:quarantine|reject)\b|\b[\w-]+(?:\.[\w-]+)+\b)/g;
+
+function Terms({ text }: { text: string }) {
+    return <>{text.split(TERM).map((part, i) => (i % 2 ? <em key={i}>{part}</em> : part))}</>;
 }
 
 // ------------------------------------------------------------------- SPF
@@ -100,19 +98,19 @@ export function SpfSection({ analysis, live }: { analysis: Analysis; live: LiveA
     if (!spf) {
         headline = (
             <Status tone="muted">
-                Can't check: {ip ? 'no envelope sender or HELO name to check against.' : "the headers don't show a public IP for the server that handed the message over."}
+                Can't check: {ip ? 'no envelope sender or HELO name' : 'no public sending IP in the headers'}
             </Status>
         );
     } else {
         const d = <DomainLink domain={spf.domain} />;
         const text: Record<SpfResult, ReactNode> = {
-            pass: <>{server} is authorised to send for {d}.</>,
-            fail: <>{server} is <strong>not</strong> authorised to send for {d}: its SPF record ends by rejecting everything else.</>,
-            softfail: <>{server} isn't listed in {d}'s SPF record (soft fail: "probably not authorised").</>,
-            neutral: <>{d}'s SPF record makes no claim about {server}.</>,
-            none: <>{d} has no SPF record, so nothing says which servers may send for it.</>,
-            temperror: <>The SPF check for {d} hit a temporary DNS error.</>,
-            permerror: <>{d}'s SPF record is broken, so receivers treat it as an error: {spf.explanation}</>,
+            pass: <>{server} allowed to send for {d}</>,
+            fail: <>{server} not allowed to send for {d}</>,
+            softfail: <>{server} not listed for {d} (soft fail)</>,
+            neutral: <>{d} makes no claim about {server}</>,
+            none: <>No SPF record for {d}</>,
+            temperror: <>Temporary DNS error checking {d}</>,
+            permerror: <>Broken SPF record for {d}: {spf.explanation}</>,
         };
         headline = <Status tone={SPF_TONE[spf.result]}>{text[spf.result]}</Status>;
     }
@@ -120,7 +118,7 @@ export function SpfSection({ analysis, live }: { analysis: Analysis; live: LiveA
     const changed = spf && receiver.result && verdictOf(receiver.result.result) !== verdictOf(spf.result);
     return (
         <>
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 <abbr title="Sender Policy Framework">SPF</abbr>{' '}
                 <HelpButton>The domain in the envelope sender (MAIL FROM, shown as Return-Path) publishes a list of servers allowed to send for it. This checks the IP of the server that handed the message to the recipient's provider against that list.</HelpButton>
             </SectionTitle>
@@ -136,20 +134,12 @@ export function SpfSection({ analysis, live }: { analysis: Analysis; live: LiveA
                     ]}
                 />
                 <dl className="row facts mb-0">
-                    {spf?.trace.record && (
-                        <>
-                            <dt className="col-sm-3">SPF record</dt>
-                            <dd className="col-sm-9">
-                                <Record text={spf.trace.record} />
-                            </dd>
-                        </>
-                    )}
                     {spf && (
                         <>
                             <dt className="col-sm-3">DNS lookups</dt>
                             <dd className={`col-sm-9 ${spf.lookups >= spf.lookupLimit - 1 ? 'text-warning' : ''}`}>
                                 {spf.lookups} of {spf.lookupLimit} allowed
-                                {spf.lookups >= spf.lookupLimit - 1 && ': close to the limit; one more include and SPF breaks'}
+                                {spf.lookups >= spf.lookupLimit - 1 && ': near the limit'}
                             </dd>
                         </>
                     )}
@@ -160,13 +150,19 @@ export function SpfSection({ analysis, live }: { analysis: Analysis; live: LiveA
                 </dl>
                 {changed && (
                     <Alert variant="secondary" className="py-2 small mt-2">
-                        When the message arrived the result was <strong>{receiver.result?.result}</strong>; checking now gives <strong>{spf?.result}</strong>. The SPF record or the server's address has probably changed since.
+                        On arrival: <strong>{receiver.result?.result}</strong>. Now: <strong>{spf?.result}</strong>. The record or the server's IP likely changed.
                     </Alert>
                 )}
                 {spf && (
                     <details className="mt-2" open={spf.result !== 'pass'}>
-                        <summary>How the record was evaluated</summary>
+                        <summary>Evaluation</summary>
                         <SpfTrace node={spf.trace} />
+                    </details>
+                )}
+                {spf?.trace.record && (
+                    <details>
+                        <summary className="small text-body-secondary">Raw SPF record</summary>
+                        <CodeBlock copy>{spf.trace.record}</CodeBlock>
                     </details>
                 )}
             </div>
@@ -204,7 +200,7 @@ function SpfTrace({ node }: { node: SpfNode }) {
 export function DkimSection({ analysis, live, explained }: { analysis: Analysis; live: LiveAuth; explained: (field: LiveDkim['signature']['header']) => ExplainedHeader | undefined }) {
     return (
         <>
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 <abbr title="DomainKeys Identified Mail">DKIM</abbr>{' '}
                 <HelpButton>The signing domain publishes a public key in DNS. The signature in the email must verify with that key: that proves the domain signed it, and the body hash proves the content wasn't changed. The check is done here in your browser.</HelpButton>
             </SectionTitle>
@@ -212,7 +208,7 @@ export function DkimSection({ analysis, live, explained }: { analysis: Analysis;
                 {live.dkim.length ? (
                     live.dkim.map((d, i) => <DkimSignatureCheck key={i} analysis={analysis} item={d} explained={explained(d.signature.header)} />)
                 ) : (
-                    <Status tone="warn">The message isn't DKIM-signed, so nothing proves which domain sent it or that it wasn't changed.</Status>
+                    <Status tone="warn">Not signed</Status>
                 )}
             </div>
         </>
@@ -226,30 +222,6 @@ function DkimSignatureCheck({ analysis, item, explained }: { analysis: Analysis;
     const receiverPassed = receiver.result && verdictOf(receiver.result.result) === 'pass';
     const from = analysis.auth.fromDomain;
 
-    let headline: ReactNode;
-    if (!key?.found) {
-        headline = <Status tone="bad">No public key is published at <code>{key?.host ?? `${signature.selector}._domainkey.${domain}`}</code>, so this signature can't be verified. {key?.error}</Status>;
-    } else if (key.revoked) {
-        headline = <Status tone="bad">The key at <code>{key.host}</code> has been revoked (empty p=), so this signature no longer verifies.</Status>;
-    } else if (!verification) {
-        headline = <Status tone="muted">Not verified.</Status>;
-    } else if (verification.signatureOk && verification.bodyHashOk) {
-        headline = <Status tone="good">Valid signature by <DomainLink domain={domain} />: it signed this message and the content is unchanged.</Status>;
-    } else if (verification.signatureOk && verification.bodyHashOk === null) {
-        headline = <Status tone="good">The signature by <DomainLink domain={domain} /> over the headers is valid. ({verification.bodyNote ?? "No body was provided, so the body hash wasn't checked."})</Status>;
-    } else if (verification.signatureOk) {
-        headline = (
-            <Status tone="warn">
-                The signature by <DomainLink domain={domain} /> over the headers is valid, but the body differs from what was signed.{' '}
-                {receiverPassed
-                    ? 'The receiving server recorded a pass, so the body was most likely altered after delivery: copying from a web page or editor trims spaces, and some mail apps rewrite messages.'
-                    : 'It was changed after signing: by a forwarder, a mailing list footer, or tampering.'}
-            </Status>
-        );
-    } else {
-        headline = <Status tone="bad">The signature by <DomainLink domain={domain} /> doesn't verify with the published key. {verification.error ?? 'The signed headers were changed, the key was rotated since, or the signature is forged.'}</Status>;
-    }
-
     const t = signature.tags;
     const note = explained?.facts.find((f) => f.label === 'Note');
 
@@ -258,11 +230,10 @@ function DkimSignatureCheck({ analysis, item, explained }: { analysis: Analysis;
             <h3 className="h5">
                 <DomainLink domain={domain} /> <Muted>· selector {signature.selector}</Muted>
             </h3>
-            {headline}
-            <h4 className="h6 text-uppercase small text-body-secondary mt-3">Signature in the email</h4>
+            <h4 className="group-heading mt-3">Signature in the email</h4>
             <FactList facts={dkimTagFacts(t)} labelCols={3} />
             {note && <p className="small text-warning mt-2 mb-0">{note.value}</p>}
-            <h4 className="h6 text-uppercase small text-body-secondary mt-3">Public key in DNS</h4>
+            <h4 className="group-heading mt-3">Public key in DNS</h4>
             {key?.found ? (
                 <dl className="row facts mb-0">
                     <dt className="col-sm-3">Location</dt>
@@ -270,15 +241,15 @@ function DkimSignatureCheck({ analysis, item, explained }: { analysis: Analysis;
                     <dt className="col-sm-3">Key</dt>
                     <dd className="col-sm-9">
                         {(key.keyType ?? 'rsa').toUpperCase()} {key.keyBits ? `${key.keyBits}-bit` : ''}
-                        {key.weak && <div className="small text-danger">Too short: receivers may reject it. Use 2048 bits.</div>}
-                        {key.keyType === 'rsa' && key.keyBits === 1024 && <div className="small text-warning">Works, but 2048 bits is recommended.</div>}
+                        {key.weak && <div className="small text-danger">Too short: may be rejected</div>}
+                        {key.keyType === 'rsa' && key.keyBits === 1024 && <div className="small text-warning">2048 bits recommended</div>}
                     </dd>
                     {(key.testing || key.strict) && (
                         <>
                             <dt className="col-sm-3">Flags</dt>
                             <dd className="col-sm-9">
-                                {key.testing && <div className="text-warning">t=y: testing mode; receivers may ignore failures</div>}
-                                {key.strict && <div>t=s: the i= identity must be exactly the signing domain</div>}
+                                {key.testing && <div className="text-warning">t=y: testing mode</div>}
+                                {key.strict && <div>t=s: strict identity</div>}
                             </dd>
                         </>
                     )}
@@ -299,11 +270,27 @@ function DkimSignatureCheck({ analysis, item, explained }: { analysis: Analysis;
             ) : (
                 <Muted>{key?.error ?? 'Not looked up.'}</Muted>
             )}
-            <h4 className="h6 text-uppercase small text-body-secondary mt-3">Verification</h4>
+            <h4 className="group-heading mt-3">Verification</h4>
+            {/* The outcome, once, at the end of each signature: problems with the key first, then what was checked. */}
             <ul className="check-list">
+                {!key?.found && (
+                    <li className="text-danger">
+                        <i className="bi bi-x-circle-fill me-1" />
+                        No public key at <code>{key?.host ?? `${signature.selector}._domainkey.${domain}`}</code>
+                    </li>
+                )}
+                {key?.revoked && (
+                    <li className="text-danger">
+                        <i className="bi bi-x-circle-fill me-1" />
+                        Key revoked (empty <em>p=</em>)
+                    </li>
+                )}
                 <li className={verification?.bodyHashOk ? 'text-success' : verification?.bodyHashOk === false ? 'text-warning' : 'text-body-secondary'}>
                     <i className={`bi ${verification?.bodyHashOk ? 'bi-check-circle-fill' : verification?.bodyHashOk === false ? 'bi-x-circle-fill' : 'bi-dash-circle'} me-1`} />
-                    Body hash {verification?.bodyHashOk ? 'matches: the body is unchanged' : verification?.bodyHashOk === false ? 'differs: the body was changed after signing' : 'not checked'}
+                    {verification?.bodyHashOk ? 'Body unchanged' : verification?.bodyHashOk === false ? 'Body changed after signing' : 'Body not checked'}
+                    {verification?.bodyHashOk === false && verification.signatureOk && (
+                        <div className="small text-body-secondary ms-4">{receiverPassed ? 'Passed on arrival, so likely changed after delivery (copied, exported)' : 'Changed after signing: forwarder, list footer or tampering'}</div>
+                    )}
                     {verification?.bodyNote && <div className="small text-body-secondary ms-4">{verification.bodyNote}</div>}
                     {verification?.bodyHashOk === false && (
                         <dl className="row facts small mb-0 ms-3">
@@ -316,12 +303,13 @@ function DkimSignatureCheck({ analysis, item, explained }: { analysis: Analysis;
                 </li>
                 <li className={verification?.signatureOk ? 'text-success' : verification?.signatureOk === false ? 'text-danger' : 'text-body-secondary'}>
                     <i className={`bi ${verification?.signatureOk ? 'bi-check-circle-fill' : verification?.signatureOk === false ? 'bi-x-circle-fill' : 'bi-dash-circle'} me-1`} />
-                    Signature {verification?.signatureOk ? 'verifies with the published key' : verification?.signatureOk === false ? "doesn't verify with the published key" : 'not checked'}
+                    {verification?.signatureOk ? 'Signature verifies' : verification?.signatureOk === false ? "Signature doesn't verify" : 'Signature not checked'}
+                    {verification?.signatureOk === false && <div className="small text-body-secondary ms-4">{verification.error ?? 'Headers changed, key rotated or forged'}</div>}
                 </li>
                 {from && (
                     <li className={aligned(domain, from) ? 'text-success' : 'text-body-secondary'}>
                         <i className={`bi ${aligned(domain, from) ? 'bi-check-circle-fill' : 'bi-dash-circle'} me-1`} />
-                        {aligned(domain, from) ? `Signing domain matches the From domain (${from}), so it counts for DMARC` : `Signed by ${domain}, not the From domain (${from}), so it doesn't count for DMARC`}
+                        {aligned(domain, from) ? 'Matches the From domain: counts for DMARC' : `Not the From domain (${from}): doesn't count for DMARC`}
                     </li>
                 )}
                 <li>
@@ -350,8 +338,8 @@ const DMARC_TAGS: Record<string, [string, (v: string) => string | undefined, str
     sp: ['Subdomain Policy', (v) => DMARC_POLICY[v.toLowerCase()], 'The same, for subdomains.'],
     np: ['Non-existent Subdomain Policy', (v) => DMARC_POLICY[v.toLowerCase()], "The same, for subdomains that don't exist."],
     pct: ['Percentage', (v) => `${v}% of failing mail`, 'The share of failing mail the policy applies to.'],
-    adkim: ['DKIM Alignment', (v) => ALIGNMENT[v.toLowerCase()], 'Strict: the signing domain must equal the From domain exactly. Relaxed: subdomains of the same organisation count.'],
-    aspf: ['SPF Alignment', (v) => ALIGNMENT[v.toLowerCase()], 'Strict: the envelope domain must equal the From domain exactly. Relaxed: subdomains of the same organisation count.'],
+    adkim: ['DKIM Alignment', (v) => ALIGNMENT[v.toLowerCase()], 'Strict: the signing domain must equal the From domain exactly. Relaxed: subdomains of the same organization count.'],
+    aspf: ['SPF Alignment', (v) => ALIGNMENT[v.toLowerCase()], 'Strict: the envelope domain must equal the From domain exactly. Relaxed: subdomains of the same organization count.'],
     rua: ['Aggregate Reports', () => undefined, 'Where receivers send daily aggregate reports: who sent mail as this domain, and whether it passed.'],
     ruf: ['Failure Reports', () => undefined, 'Where receivers send reports on individual failing messages (few receivers send them).'],
     fo: ['Failure Reporting Options', (v) => ({ '0': 'When SPF and DKIM both fail', '1': 'When either fails', d: 'When DKIM fails', s: 'When SPF fails' } as Record<string, string>)[v], 'When to send failure reports.'],
@@ -374,7 +362,7 @@ function dmarcTagFacts(dmarc: DmarcCheck): Fact[] {
         facts.push({ label: `${name} (${tag})`, value: value ?? raw, raw: value ? raw : undefined, hint, tone: tag === 'p' && raw.toLowerCase() === 'none' ? 'warn' : undefined });
         if (tag === 'rua' || tag === 'ruf') {
             for (const r of dmarc.reports.filter((x) => x.tag === tag && x.external)) {
-                facts.push({ label: 'Authorised', value: r.authorized ? `Yes, by ${r.domain}` : `No: ${r.domain} hasn't authorised these reports`, tone: r.authorized ? 'good' : 'warn', sub: true, hint: 'A domain receiving reports for another domain must publish a record allowing it.' });
+                facts.push({ label: 'Authorized', value: r.authorized ? `Yes, by ${r.domain}` : `No: ${r.domain} hasn't authorized these reports`, tone: r.authorized ? 'good' : 'warn', sub: true, hint: 'A domain receiving reports for another domain must publish a record allowing it.' });
             }
         }
     }
@@ -387,11 +375,10 @@ export function DmarcSection({ analysis, live }: { analysis: Analysis; live: Liv
     const from = analysis.auth.fromDomain;
     if (!dmarc) return null;
     const p = (dmarc.tags.p ?? '').toLowerCase();
-    const rua = dmarc.reports.filter((r) => r.tag === 'rua');
 
     return (
         <>
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 <abbr title="Domain-based Message Authentication, Reporting & Conformance">DMARC</abbr>{' '}
                 <HelpButton>The From domain's DMARC record says how strictly to check it: a message passes when SPF or DKIM passed for a domain matching the From address. The policy says what receivers should do with mail that fails, and where to send reports.</HelpButton>
             </SectionTitle>
@@ -402,31 +389,29 @@ export function DmarcSection({ analysis, live }: { analysis: Analysis; live: Liv
                     <Status tone="bad">{dmarc.errors[0]}</Status>
                 ) : (
                     <>
-                        <Status tone={dmarc.valid ? 'good' : 'bad'}>
-                            {dmarc.valid ? 'The DMARC record is valid' : 'The DMARC record is invalid, so receivers ignore it'}
-                            {dmarc.inherited ? <>: there's none at _dmarc.{dmarc.domain}, so the organisation's record at <code>{dmarc.host}</code> applies.</> : '.'}
-                            <div className="mt-1">
-                                <Record text={dmarc.record ?? ''} />
-                            </div>
-                        </Status>
+                        {/* Icons only for problems; what the record says is plain text. */}
+                        {!dmarc.valid && <Status tone="bad">Invalid record: ignored by receivers</Status>}
                         {dmarc.errors.map((e) => (
                             <Status key={e} tone="bad">
                                 {e}
                             </Status>
                         ))}
-                        {p === 'reject' || p === 'quarantine' ? (
-                            <Status tone="good">
-                                The policy is <strong>{p}</strong>: receivers {p === 'reject' ? 'refuse' : 'send to spam'} mail that fails DMARC, so the domain is protected against spoofing.
-                            </Status>
-                        ) : null}
-                        {rua.length > 0 && (
-                            <Status tone="good">
-                                Aggregate reports go to {rua.map((r) => r.address).join(', ')}, so the domain owner can see who sends mail as their domain.
-                            </Status>
-                        )}
+                        {(p === 'reject' || p === 'quarantine' || dmarc.inherited) && <p className="mb-1">
+                            {p === 'reject' || p === 'quarantine' ? (
+                                <>
+                                    Policy <strong>{p}</strong>: failing mail is {p === 'reject' ? 'refused' : 'sent to spam'}.
+                                </>
+                            ) : null}{' '}
+                            {dmarc.inherited && (
+                                <>
+                                    {' '}
+                                    Inherited from <code>{dmarc.host}</code>.
+                                </>
+                            )}
+                        </p>}
                         {dmarc.warnings.map((w) => (
                             <Status key={w} tone="warn">
-                                {w}
+                                <Terms text={w} />
                             </Status>
                         ))}
                     </>
@@ -438,33 +423,39 @@ export function DmarcSection({ analysis, live }: { analysis: Analysis; live: Liv
                     </div>
                 )}
 
-                <h4 className="h6 text-uppercase small text-body-secondary mt-3">
+                <h4 className="group-heading mt-3">
                     Does this message pass? <HelpButton>Worked out live from the SPF and DKIM checks above and this record.</HelpButton>
                 </h4>
                 <ul className="check-list">
                     <li className={live.dmarc.spfAligned ? 'text-success' : 'text-body-secondary'}>
                         <i className={`bi ${live.dmarc.spfAligned ? 'bi-check-circle-fill' : 'bi-dash-circle'} me-1`} />
-                        SPF {live.dmarc.spfAligned ? 'passed for a domain matching From' : live.checks.spf?.result === 'pass' ? `passed, but for ${live.checks.spf.domain}, which doesn't match ${from}${live.dmarc.strictSpf ? ' (strict alignment)' : ''}` : "didn't pass"}
+                        SPF {live.dmarc.spfAligned ? 'matches From' : live.checks.spf?.result === 'pass' ? `passed for ${live.checks.spf.domain}, not ${from}${live.dmarc.strictSpf ? ' (strict)' : ''}` : "didn't pass"}
                     </li>
                     <li className={live.dmarc.dkimAligned ? 'text-success' : 'text-body-secondary'}>
                         <i className={`bi ${live.dmarc.dkimAligned ? 'bi-check-circle-fill' : 'bi-dash-circle'} me-1`} />
                         DKIM{' '}
                         {live.dmarc.dkimAligned
-                            ? 'has a valid signature from a domain matching From'
+                            ? 'matches From'
                             : live.dkim.some((d) => d.valid)
-                              ? `is valid, but signed by ${live.dkim.filter((d) => d.valid).map((d) => d.signature.domain).join(', ')}, not ${from}${live.dmarc.strictDkim ? ' (strict alignment)' : ''}`
+                              ? `valid for ${live.dkim.filter((d) => d.valid).map((d) => d.signature.domain).join(', ')}, not ${from}${live.dmarc.strictDkim ? ' (strict)' : ''}`
                               : live.dkim.some((d) => d.verification?.signatureOk)
-                                ? "signature is valid, but this copy's body differs from what was signed, so it can't count here"
-                                : 'has no valid signature'}
+                                ? 'valid, but the body changed: doesn\'t count'
+                                : 'not valid'}
                     </li>
                     <li className={live.dmarc.result === 'pass' ? 'text-success fw-semibold' : live.dmarc.result === 'fail' ? 'text-danger fw-semibold' : 'text-body-secondary'}>
-                        Live check: DMARC {dmarc.lookupFailed ? "couldn't be checked" : live.dmarc.result === 'none' ? 'not applicable (no record)' : live.dmarc.result}
-                        {live.dmarc.result === 'fail' && p && <>; the policy says <strong>{p}</strong></>}
+                        Live check: DMARC {dmarc.lookupFailed ? "couldn't be checked" : live.dmarc.result === 'none' ? 'n/a (no record)' : live.dmarc.result}
+                        {live.dmarc.result === 'fail' && p && <>, policy <strong>{p}</strong></>}
                     </li>
                     <li>
                         In the email: <Recorded {...receiver} />
                     </li>
                 </ul>
+                {dmarc.record && (
+                    <details>
+                        <summary className="small text-body-secondary">Raw DMARC record</summary>
+                        <CodeBlock copy>{dmarc.record}</CodeBlock>
+                    </details>
+                )}
             </div>
         </>
     );
@@ -477,7 +468,7 @@ export function ServerSection({ live }: { live: LiveAuth }) {
     const ip = live.query.ip;
     return (
         <>
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 Reverse DNS{' '}
                 <HelpButton>Receivers expect a mail server's IP address to have a name (a PTR record) that points back to the same address, and the name it introduced itself with (HELO) to resolve to it. Servers without these are usually junked.</HelpButton>
             </SectionTitle>
@@ -490,35 +481,35 @@ export function ServerSection({ live }: { live: LiveAuth }) {
                 {ip && reverse ? (
                     reverse.confirmed ? (
                         <Status tone="good">
-                            <IpLabel ip={ip} /> is associated with <DomainLink domain={reverse.confirmed} />, which points back to the same address (forward-confirmed reverse DNS).
+                            <IpLabel ip={ip} /> ↔ <DomainLink domain={reverse.confirmed} /> (forward-confirmed)
                         </Status>
                     ) : reverse.ptr.length ? (
                         <Status tone="warn">
-                            <IpLabel ip={ip} /> has reverse DNS <DomainLink domain={reverse.ptr[0]} />, but that name {reverse.forward[reverse.ptr[0]]?.length ? `points to ${reverse.forward[reverse.ptr[0]].join(', ')}` : "doesn't resolve"}, not back to {ip}. Many receivers treat that as suspicious.
+                            <IpLabel ip={ip} /> → <DomainLink domain={reverse.ptr[0]} />, which {reverse.forward[reverse.ptr[0]]?.length ? `points to ${reverse.forward[reverse.ptr[0]].join(', ')}` : "doesn't resolve"}, not back
                         </Status>
                     ) : (
                         <Status tone="bad">
-                            <IpLabel ip={ip} /> has no reverse DNS. Most large providers reject or junk mail from servers without it.
+                            <IpLabel ip={ip} /> has no reverse DNS: often junked
                         </Status>
                     )
                 ) : (
-                    <Status tone="muted">No public IP for the sending server in the headers, so reverse DNS wasn't checked.</Status>
+                    <Status tone="muted">Not checked: no public sending IP</Status>
                 )}
 
                 {helo &&
                     (helo.matchesIp ? (
                         <Status tone="good">
-                            The HELO name <DomainLink domain={helo.host} /> is assigned to this server ({ip}).
+                            HELO <DomainLink domain={helo.host} /> matches {ip}
                         </Status>
                     ) : (
                         <Status tone={helo.addresses.length ? 'warn' : 'bad'}>
-                            The HELO name <DomainLink domain={helo.host} /> {helo.addresses.length ? `resolves to ${helo.addresses.join(', ')}, not ${ip}` : "doesn't resolve to any address"}.
+                            HELO <DomainLink domain={helo.host} /> {helo.addresses.length ? `→ ${helo.addresses.join(', ')}, not ${ip}` : "doesn't resolve"}
                         </Status>
                     ))}
 
             </div>
 
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 MX records{' '}
                 <HelpButton>The sender's domains (envelope sender and From) should have mail servers (MX records), so replies and bounces can be delivered. Domains that can't receive mail are a common sign of a throwaway sender.</HelpButton>
             </SectionTitle>
@@ -527,11 +518,12 @@ export function ServerSection({ live }: { live: LiveAuth }) {
                 {Object.entries(mail).map(([domain, info]) =>
                     info.nullMx ? (
                         <Status key={domain} tone="warn">
-                            <DomainLink domain={domain} /> declares that it accepts no mail (null MX): replies and bounces to it will fail.
+                            <DomainLink domain={domain} /> accepts no mail (null MX)
                         </Status>
                     ) : info.mx.length ? (
-                        <Status key={domain} tone="good">
-                            <DomainLink domain={domain} /> is assigned to a mail server:{' '}
+                        // Having mail servers is normal, not a finding: a plain line, no icon.
+                        <p key={domain} className="mb-1">
+                            <DomainLink domain={domain} />:{' '}
                             {info.mx.map((m, i) => (
                                 <span key={m.target}>
                                     {i > 0 && ', '}
@@ -540,11 +532,11 @@ export function ServerSection({ live }: { live: LiveAuth }) {
                                     </code>
                                 </span>
                             ))}
-                        </Status>
+                        </p>
                     ) : (
                         <Status key={domain} tone="warn">
                             <DomainLink domain={domain} /> has no MX record
-                            {info.addresses.length ? ', so replies fall back to its web server address, which rarely accepts mail.' : ' or address: replies and bounces to it can\'t be delivered.'}
+                            {info.addresses.length ? ' (falls back to its A record)' : ': can\'t receive mail'}
                         </Status>
                     ),
                 )}

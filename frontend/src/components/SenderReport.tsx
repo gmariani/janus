@@ -1,65 +1,104 @@
-import { Alert, Badge, Spinner } from 'react-bootstrap';
+import { Badge, Spinner } from 'react-bootstrap';
 import type { Analysis } from '../lib/analyze';
 import { checkedAuth, type LiveAuth } from '../lib/liveAuth';
+import { authVerdict } from '../tabs/AuthTab';
 import { senderReport, type Identity, type ReportTarget } from '../lib/sender';
 import type { AsyncState, NetworkInfo } from '../types';
 import { TONE_CLASS } from './facts';
 import { DomainLink, EmailLink, IpLabel } from './links';
-import { CopyButton, HelpButton, Muted, SectionTitle, Tip } from './ui';
+import { CopyButton, CopyTextButton, HelpButton, Muted, SectionTitle, Tip } from './ui';
 
 type Networks = AsyncState<Record<string, NetworkInfo | null>>;
 
-/**
- * Who the message says it's from, who the headers show actually sent it, and
- * who to report it to, in the order most likely to get it stopped.
- */
-export function SenderReport({ analysis, networks, live }: { analysis: Analysis; networks: Networks; live: LiveAuth | null }) {
+function useReport(analysis: Analysis, networks: Networks, live: LiveAuth | null) {
     // The same results as the Authentication summary: live checks fill gaps and overrule claims that don't hold up.
-    const report = senderReport({ ...analysis, auth: checkedAuth(analysis.auth, live).auth }, networks.status === 'ready' ? networks.data : null);
-    const headers = analysis.message.headers.map((h) => h.raw).join('\n');
+    return senderReport({ ...analysis, auth: checkedAuth(analysis.auth, live).auth }, networks.status === 'ready' ? networks.data : null);
+}
 
+/** Shown in the middle column beside the server itself; the rest of `actual` has a place of its own. */
+const ACCOUNT_LABELS = new Set(['Account', 'Microsoft 365 organization']);
+
+/**
+ * Is it genuine: what the message says, the server that really sent it, and
+ * the verdict that ties the two together, then anything that doesn't add up.
+ */
+export function WhoSentIt({ analysis, networks, live }: { analysis: Analysis; networks: Networks; live: AsyncState<LiveAuth> }) {
+    const report = useReport(analysis, networks, live.status === 'ready' ? live.data : null);
+    const verdict = authVerdict(analysis, live);
+    const server: Identity[] = [
+        ...(report.server?.name ? [{ label: 'Server name', value: report.server.name, kind: 'domain' as const, hint: report.server.hint }] : []),
+        ...(report.server?.ip ? [{ label: 'Server IP', value: report.server.ip, kind: 'ip' as const }] : []),
+        ...report.actual.filter((i) => ACCOUNT_LABELS.has(i.label)),
+    ];
     return (
         <>
-            <SectionTitle className="mt-5">
-                Who sent it <HelpButton>The From line is written by the sender and can say anything. The right-hand side is what the servers along the way recorded: whether the From address holds up, the account that logged in, and the service or server that sent it, which is who to block or report. The Route, Authentication and Headers tabs have the details.</HelpButton>
+            <SectionTitle>
+                Sender <HelpButton>The From line is written by the sender and can say anything. The middle column is what the servers along the way recorded: the server that handed it over and, when recorded, the account that logged in. The verdict says whether the From address holds up. The Route, Authentication and Headers tabs have the details.</HelpButton>
             </SectionTitle>
-            {/* gx-4 only: a vertical gutter (g-4) gives the row a negative top margin, which drags the group's border into the heading. */}
-            <div className="bd-group row gx-4">
-                <div className="col-lg-5 mb-3">
-                    <h3 className="h6 text-body-secondary text-uppercase small">What it says</h3>
-                    {report.claimed.length ? <IdentityList items={report.claimed} /> : <Muted>No From address</Muted>}
-                </div>
-                <div className="col-lg-7 mb-3">
-                    <h3 className="h6 text-body-secondary text-uppercase small">Who really sent it</h3>
-                    {report.actual.length ? <IdentityList items={report.actual} /> : <Muted>Nothing beyond the From line</Muted>}
+            <section className="frame-section">
+                <div className="cell-row">
+                    <div className="cell cell--third">
+                        <h3 className="group-heading">What it says</h3>
+                        {report.claimed.length ? <IdentityList items={report.claimed} /> : <Muted>No From address</Muted>}
+                    </div>
+                    <div className="cell cell--third">
+                        <h3 className="group-heading">Who really sent it</h3>
+                        {server.length ? <IdentityList items={server} /> : <Muted>No server on record</Muted>}
+                    </div>
+                    <div className="cell cell--third">
+                        <h3 className="group-heading">Is it genuine?</h3>
+                        <dl className="row facts mb-0">
+                            <div className="contents">
+                                <dt className="col-sm-4">Verdict</dt>
+                                <dd className="col-sm-8">
+                                    <Badge bg={verdict.variant}>
+                                        <i className={`bi ${verdict.icon} me-1`} />
+                                        {verdict.title.replace(/\.$/, '')}
+                                    </Badge>
+                                </dd>
+                            </div>
+                            <div className="contents">
+                                <dt className="col-sm-4">Reason</dt>
+                                <dd className="col-sm-8">{verdict.short}</dd>
+                            </div>
+                        </dl>
+                    </div>
                 </div>
                 {report.findings.length > 0 && (
-                    <ul className="notes mb-0 col-12 ps-4">
-                        {report.findings.map((f, i) => (
-                            <li key={i} className={TONE_CLASS[f.tone]}>
-                                {f.text}
-                            </li>
-                        ))}
-                    </ul>
+                    <div className="cells-foot">
+                        <ul className="notes mb-0 ps-3">
+                            {report.findings.map((f, i) => (
+                                <li key={i} className={TONE_CLASS[f.tone]}>
+                                    {f.text}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
                 )}
-            </div>
+            </section>
+        </>
+    );
+}
 
-            <SectionTitle className="mt-5">
+/** Who to report it to, in the order most likely to get it stopped. */
+export function WhereToReport({ analysis, networks, live }: { analysis: Analysis; networks: Networks; live: LiveAuth | null }) {
+    const report = useReport(analysis, networks, live);
+    const headers = analysis.message.headers.map((h) => h.raw).join('\n');
+    return (
+        <>
+            <SectionTitle>
                 Where to report it{' '}
                 <HelpButton>
-                    In order: the service that sent it can close the account; the owner of the network it came from can shut down the server; the domain's registrar can suspend the domain. Always include the full headers.
+                    In order: the service that sent it can close the account; the owner of the network it came from can shut down the server; the domain's registrar can suspend the domain. Always include the full headers, not a screenshot or a forward.
                     <br />
                     <br />
                     Network owners and their abuse addresses come live from the regional internet registry (ARIN, RIPE…). Contacts for sending services are from this site's list; if one bounces, check the service's website.
                 </HelpButton>
             </SectionTitle>
             <div className="bd-group row">
-                <Alert variant="secondary" className="d-flex flex-wrap align-items-center gap-2 py-2">
-                    <span className="flex-grow-1">Abuse desks need the full headers, not a screenshot or a forward. Paste them into your report:</span>
-                    <span className="d-inline-flex align-items-center">
-                        Copy headers <CopyButton text={headers} />
-                    </span>
-                </Alert>
+                <div className="mb-2">
+                    <CopyTextButton text={headers} label="Copy headers" />
+                </div>
                 <ol className="report-targets">
                     {report.targets.map((target, i) => (
                         <Target key={i} target={target} />
@@ -154,7 +193,7 @@ function Target({ target }: { target: ReportTarget }) {
                 <div className="small mt-1">
                     <span className="text-body-secondary">Quote: </span>
                     {target.quote.map((q, i) => (
-                        <span key={i} className="me-3 text-nowrap">
+                        <span key={i} className="quote-item">
                             {q.name}: <Long value={q.value} code />
                         </span>
                     ))}

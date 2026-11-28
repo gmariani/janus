@@ -99,6 +99,26 @@ export function CopyButton({ text }: { text: string }) {
     );
 }
 
+/** A labeled button that copies `text`, saying so for a moment once it has. */
+export function CopyTextButton({ text, label }: { text: string; label: string }) {
+    const [copied, setCopied] = useState(false);
+    return (
+        <button
+            type="button"
+            className="btn btn-outline-light btn-sm"
+            onClick={() => {
+                navigator.clipboard.writeText(text).then(() => {
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 1200);
+                });
+            }}
+        >
+            <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'} me-2`} />
+            {copied ? 'Copied' : label}
+        </button>
+    );
+}
+
 /** Label/value rows in the original page's two-column layout. */
 export function Dl({ rows, labelCols = 3 }: { rows: [ReactNode, ReactNode][]; labelCols?: number }) {
     return (
@@ -121,17 +141,28 @@ function DlRow({ label, children, labelCols }: { label: ReactNode; children: Rea
     );
 }
 
-export function Group({ title, children }: { title?: ReactNode; children: ReactNode }) {
+/**
+ * A section's header bar, as on a drawing: its number and name on the left,
+ * a note or controls on the right, between thin rules.
+ */
+export function SectionBar({ index, title, children }: { index?: string; title: ReactNode; children?: ReactNode }) {
     return (
-        <div className="bd-group row">
-            {title && <h3 className="bg-group-section-title col-sm-3">{title}</h3>}
-            {children}
+        <div className="section-bar">
+            <span className="section-title">
+                {index && <span className="section-index">{index} /</span>} {title}
+            </span>
+            {children && <div className="section-aside">{children}</div>}
         </div>
     );
 }
 
-export function SectionTitle({ children, className = '' }: { children: ReactNode; className?: string }) {
-    return <h2 className={`display-5 bd-group-title ${className}`}>{children}</h2>;
+/** A section's bar inside a tab, numbered on its own (styles.css counts them), over the `bd-group` that follows it. */
+export function SectionTitle({ children }: { children: ReactNode }) {
+    return (
+        <h2 className="section-bar section-bar--counted">
+            <span className="section-title">{children}</span>
+        </h2>
+    );
 }
 
 // Past this size the span count makes the page sluggish, so big sources stay plain.

@@ -57,7 +57,7 @@ export interface TextCheck {
 
 const codePoint = (c: string) => `U+${c.codePointAt(0)!.toString(16).toUpperCase().padStart(4, '0')}`;
 
-/** Styled letters (mathematical bold, fullwidth, circled…) that compatibility-normalise to plain ASCII. */
+/** Styled letters (mathematical bold, fullwidth, circled…) that compatibility-normalize to plain ASCII. */
 function styledAs(char: string): string | null {
     if (char.charCodeAt(0) < 0x80) return null;
     const plain = char.normalize('NFKC');

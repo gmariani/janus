@@ -8,7 +8,7 @@ use Janus\Dns\DnsSource;
 
 /**
  * Fetches and validates the From domain's DMARC record (RFC 7489): falls back
- * to the organisational domain, checks every tag, and confirms that report
+ * to the organizational domain, checks every tag, and confirms that report
  * addresses on other domains have agreed to receive reports.
  */
 final class DmarcCheck
@@ -77,7 +77,7 @@ final class DmarcCheck
         } elseif (!in_array($p, self::POLICIES, true)) {
             $errors[] = "p={$tags['p']} isn't a valid policy (none, quarantine or reject).";
         } elseif ($p === 'none') {
-            $warnings[] = 'The policy is p=none: receivers only monitor, so mail that fails DMARC is still delivered. The domain isn\'t protected against spoofing until the policy is quarantine or reject.';
+            $warnings[] = 'The policy is p=none: receivers only monitor, so mail that fails DMARC is still delivered. The domain isn\'t protected against spoofing until the policy is set to quarantine or reject.';
         }
         foreach (['sp', 'np'] as $key) {
             if (isset($tags[$key]) && !in_array(strtolower($tags[$key]), self::POLICIES, true)) {
@@ -124,7 +124,7 @@ final class DmarcCheck
                 $ok = (bool) array_filter(array_column($answers[$n]['records'], 'txt'), fn ($t) => preg_match('/^v=DMARC1/i', trim($t)));
                 $reports[$i]['authorized'] = $ok;
                 if (!$ok) {
-                    $warnings[] = "{$reports[$i]['domain']} hasn't authorised reports for {$policyDomain} (no record at {$policyDomain}._report._dmarc.{$reports[$i]['domain']}), so receivers won't send {$reports[$i]['tag']} reports there.";
+                    $warnings[] = "{$reports[$i]['domain']} hasn't authorized reports for {$policyDomain} (no record at {$policyDomain}._report._dmarc.{$reports[$i]['domain']}), so receivers won't send {$reports[$i]['tag']} reports there.";
                 }
             }
         }

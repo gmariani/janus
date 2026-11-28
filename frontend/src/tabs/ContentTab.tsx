@@ -28,7 +28,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                 </ul>
             </div>
 
-            <SectionTitle className="mt-5">Attachments</SectionTitle>
+            <SectionTitle>Attachments</SectionTitle>
             <div className="bd-group row">
                 {attachments.length ? (
                     <div className="table-responsive">
@@ -70,7 +70,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                 )}
             </div>
 
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 Links <HelpButton>Every link in the message: web pages, plus email (mailto:) and phone (tel:) links, which phishing uses to get you to write or call instead of click. A link whose visible text shows one address but goes to another is a classic phishing trick (though newsletters do it too, for click tracking). Links wrapped by a protection or tracking service (Barracuda, Microsoft Safe Links, Proofpoint…) show where they redirect to.</HelpButton>
             </SectionTitle>
             <div className="bd-group row">
@@ -129,7 +129,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
 
             {(html || plain) && (
                 <>
-                    <SectionTitle className="mt-5">Message</SectionTitle>
+                    <SectionTitle>Message</SectionTitle>
                     <div className="bd-group row">
                         <Body html={html} plain={plain} />
                     </div>
@@ -187,7 +187,7 @@ function Body({ html, plain }: { html: MimePart | undefined; plain: MimePart | u
     );
     return (
         <>
-            <Nav variant="tabs" activeKey={view} onSelect={(k) => k && setView(k as typeof view)} className="mb-3">
+            <Nav variant="pills" activeKey={view} onSelect={(k) => k && setView(k as typeof view)} className="bar-tabs mb-3">
                 {html && (
                     <Nav.Item>
                         <Nav.Link eventKey="preview">Preview</Nav.Link>

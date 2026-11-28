@@ -21,7 +21,7 @@ const authListeners = new Set<() => void>();
     authFailed = true;
     authListeners.forEach((listener) => listener());
 };
-const AUTH_ERROR = "Map unavailable: the Google Maps key isn't authorised for this site's address.";
+const AUTH_ERROR = "Map unavailable: the Google Maps key isn't authorized for this site's address.";
 
 /** Load the Maps JavaScript API once, on first use. */
 function loadMaps(key: string): Promise<void> {
@@ -61,6 +61,23 @@ function infoContent(marker: MapMarker): HTMLElement {
  * Markers on a Google map. With `path`, they're joined in order by an arrowed
  * line, to show the route a message took.
  */
+/** The map drawn as a blueprint, like the rest of the page: pale lines and labels on deep blue, water darker than land. */
+const BLUEPRINT: google.maps.MapTypeStyle[] = [
+    { elementType: 'geometry', stylers: [{ color: '#0f335d' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#cfe3f7' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#081f3a' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#081f3a' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#6f8fb3' }] },
+    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#5d82ab' }] },
+    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#8fb1d6' }] },
+    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#133c6c' }] },
+    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#0c2a4d' }] },
+    { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'off' }] },
+    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#0f335d' }] },
+];
+
 export function GoogleMap({ markers, zoom, path = false, className = '' }: { markers: MapMarker[]; zoom: number; path?: boolean; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
     const [error, setError] = useState<string | null>(!boot.mapsKey ? 'Map unavailable (no Google Maps key configured).' : authFailed ? AUTH_ERROR : null);
@@ -73,14 +90,14 @@ export function GoogleMap({ markers, zoom, path = false, className = '' }: { mar
 
     useEffect(() => {
         if (!boot.mapsKey || authFailed || !ref.current || markers.length === 0) return;
-        let cancelled = false;
+        let canceled = false;
         const placed: google.maps.Marker[] = [];
         let line: google.maps.Polyline | null = null;
 
         loadMaps(boot.mapsKey).then(
             () => {
-                if (cancelled || !ref.current) return;
-                const map = new google.maps.Map(ref.current, { center: markers[0], zoom });
+                if (canceled || !ref.current) return;
+                const map = new google.maps.Map(ref.current, { center: markers[0], zoom, styles: BLUEPRINT, backgroundColor: '#081f3a' });
                 const bounds = new google.maps.LatLngBounds();
                 const info = new google.maps.InfoWindow();
                 for (const m of markers) {
@@ -101,7 +118,7 @@ export function GoogleMap({ markers, zoom, path = false, className = '' }: { mar
                     line = new google.maps.Polyline({
                         path: markers.map(({ lat, lng }) => ({ lat, lng })),
                         geodesic: true,
-                        strokeColor: '#9461fb',
+                        strokeColor: '#9df042',
                         strokeOpacity: 0.9,
                         strokeWeight: 3,
                         icons: [{ icon: { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 3 }, offset: '50%', repeat: '120px' }],
@@ -110,11 +127,11 @@ export function GoogleMap({ markers, zoom, path = false, className = '' }: { mar
                 }
                 if (markers.length > 1) map.fitBounds(bounds, 48);
             },
-            (e: Error) => !cancelled && setError(e.message),
+            (e: Error) => !canceled && setError(e.message),
         );
 
         return () => {
-            cancelled = true;
+            canceled = true;
             placed.forEach((m) => m.setMap(null));
             line?.setMap(null);
         };

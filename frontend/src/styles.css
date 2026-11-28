@@ -1,81 +1,179 @@
-@font-face {
-    font-family: "Lato";
-    font-style: normal;
-    font-weight: 400;
-    src: local("Lato Regular"), local("Lato-Regular"),
-        url(https://fonts.gstatic.com/s/lato/v11/7aC-Y4V2UPHQp-tqeekgkA.woff2)
-            format("woff2");
-    src: local("Lato Regular"), local("Lato-Regular"),
-        url(https://fonts.gstatic.com/s/lato/v11/9k-RPmcnxYEPm8CNFsH2gg.woff)
-            format("woff");
-    /*src: local('Lato Regular'), local('Lato-Regular'), url('../font/Lato-Regular.woff') format('woff');*/
-    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02C6, U+02DA, U+02DC,
-        U+2000-206F, U+2074, U+20AC, U+2212, U+2215, U+E0FF, U+EFFD, U+F000;
-}
+/*
+ * Blueprint: the look shared by the mariani.life utilities (.chimera, .janus…).
+ * Deep blueprint blue, everything drawn in thin pale lines over a drafting
+ * grid, labels in small capitals like a drawing's annotations, and one bright
+ * marker color for what's active or focused. Keep it in step with .chimera's
+ * src/styles.css; what's below "---- .janus ----" is this site's own.
+ */
 
-/* @font-face {
-    font-family: 'Menlo Regular';
-    font-style: normal;
-    font-weight: normal;
-    src: local('Menlo Regular'), url('fonts/Menlo-Regular.woff') format('woff');
-} */
+[data-bs-theme="dark"] {
+    --bp-ink: #0c2a4d;
+    --bp-ink-rgb: 12, 42, 77;
+    /* Panels a step up from the ground, so data never sits on the grid. */
+    --bp-panel: #0f335d;
+    --bp-panel-2: #133c6c;
+    --bp-deep: #081f3a;
+    /* The pale blue-white everything is drawn in. */
+    --bp-line: #cfe3f7;
+    --bp-line-rgb: 207, 227, 247;
+    --bp-rule: rgba(var(--bp-line-rgb), 0.26);
+    --bp-rule-strong: rgba(var(--bp-line-rgb), 0.5);
+    /* Chartreuse, the marker color. */
+    --bp-accent: #9df042;
+    --bp-accent-rgb: 157, 240, 66;
+    --bp-danger: #ff7a6b;
+    --bp-danger-rgb: 255, 122, 107;
+    --bp-warning: #ffcc5c;
+    --bp-warning-rgb: 255, 204, 92;
+    --bp-info: #7cc4ff;
+    --bp-info-rgb: 124, 196, 255;
+
+    --bs-body-bg: var(--bp-ink);
+    --bs-body-bg-rgb: var(--bp-ink-rgb);
+    --bs-body-color: var(--bp-line);
+    --bs-body-color-rgb: var(--bp-line-rgb);
+    --bs-emphasis-color: #f2f8fe;
+    --bs-secondary-color: rgba(var(--bp-line-rgb), 0.68);
+    --bs-tertiary-color: rgba(var(--bp-line-rgb), 0.45);
+    --bs-secondary-bg: var(--bp-panel);
+    --bs-tertiary-bg: var(--bp-panel);
+    --bs-border-color: var(--bp-rule);
+    --bs-border-color-translucent: var(--bp-rule);
+    --bs-heading-color: #f2f8fe;
+    --bs-link-color: var(--bp-line);
+    --bs-link-color-rgb: var(--bp-line-rgb);
+    --bs-link-hover-color: var(--bp-accent);
+    --bs-link-hover-color-rgb: var(--bp-accent-rgb);
+    --bs-border-radius: 2px;
+    --bs-border-radius-sm: 2px;
+    --bs-border-radius-lg: 3px;
+    --bs-border-radius-xl: 3px;
+    --bs-border-radius-pill: 2px;
+    --bs-box-shadow: none;
+    --bs-box-shadow-sm: none;
+    --bs-focus-ring-color: rgba(var(--bp-accent-rgb), 0.45);
+    --bs-font-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+    /* Results in the blueprint's colors: a pass in the marker color, problems warm. */
+    --bs-success: var(--bp-accent);
+    --bs-success-rgb: var(--bp-accent-rgb);
+    --bs-success-text-emphasis: var(--bp-accent);
+    --bs-danger: var(--bp-danger);
+    --bs-danger-rgb: var(--bp-danger-rgb);
+    --bs-danger-text-emphasis: #ffd9d4;
+    --bs-warning: var(--bp-warning);
+    --bs-warning-rgb: var(--bp-warning-rgb);
+    --bs-warning-text-emphasis: var(--bp-warning);
+    --bs-info: var(--bp-info);
+    --bs-info-rgb: var(--bp-info-rgb);
+    --bs-info-text-emphasis: var(--bp-info);
+
+    --bd-pre-bg: var(--bp-panel);
+    --bd-callout-code-color: var(--bp-accent);
+}
 
 body {
     font-family: "Lato", Helvetica, Arial, sans-serif;
     text-rendering: optimizeLegibility;
+    background-color: var(--bp-ink);
 }
 
-code.test,
-pre.test {
-    font-family: "Menlo Regular", Consolas, Monaco, monospace;
-    /*font-family: "PT Mono", monospace;*/
-    tab-size: 4;
+/*
+ * A faint drafting grid, fine squares within larger ones, pinned to the window:
+ * plain blue at the top, coming in over the lower part so it never crowds the content.
+ */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 40%);
+    mask-image: linear-gradient(to top, #000 0%, transparent 40%);
+    background-image:
+        linear-gradient(rgba(var(--bp-line-rgb), 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--bp-line-rgb), 0.04) 1px, transparent 1px),
+        linear-gradient(rgba(var(--bp-line-rgb), 0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(var(--bp-line-rgb), 0.015) 1px, transparent 1px);
+    background-size:
+        100px 100px,
+        100px 100px,
+        20px 20px,
+        20px 20px;
+    background-position: -1px -1px;
 }
 
-:root,
-[data-bs-theme="light"] {
-    --bd-purple: #4c0bce;
-    --bd-violet: #712cf9;
-    --bd-accent: #ffe484;
-    --bd-violet-rgb: 112.520718, 44.062154, 249.437846;
-    --bd-accent-rgb: 255, 228, 132;
-    --bd-pink-rgb: 214, 51, 132;
-    --bd-teal-rgb: 32, 201, 151;
-    --bd-violet-bg: var(--bd-violet);
-    --bd-toc-color: var(--bd-violet);
-    --bd-sidebar-link-bg: rgba(var(--bd-violet-rgb), 0.1);
-    --bd-callout-link: 10, 88, 202;
-    --bd-callout-code-color: #ab296a;
-    --bd-pre-bg: var(--bs-tertiary-bg);
+/* Rules run edge to edge; nothing should make the page scroll sideways. */
+html {
+    overflow-x: clip;
 }
 
+/* One short, gentle fade for every hover and focus change, so nothing snaps. */
 [data-bs-theme="dark"] {
-    --bd-violet: #9461fb;
-    --bd-violet-bg: #712cf9;
-    --bd-toc-color: var(--bs-emphasis-color);
-    --bd-sidebar-link-bg: rgba(84, 33, 187, 0.5);
-    --bd-callout-link: 110, 168, 254;
-    --bd-callout-code-color: #e685b5;
-    --bd-pre-bg: #1b1f22;
+    --bp-ease: 0.2s ease-out;
 }
 
-[data-bs-theme="dark"] {
-    --docsearch-text-color: #f5f6f7;
-    --docsearch-container-background: rgba(9, 10, 17, 0.8);
-    --docsearch-modal-background: #15172a;
-    --docsearch-modal-shadow: inset 1px 1px 0 0 #2c2e40, 0 3px 8px 0 #000309;
-    --docsearch-searchbox-background: #090a11;
-    --docsearch-searchbox-focus-background: #000;
-    --docsearch-hit-color: #bec3c9;
-    --docsearch-hit-shadow: none;
-    --docsearch-hit-background: #090a11;
-    --docsearch-key-gradient: linear-gradient(-26.5deg, #565872, #31355b);
-    --docsearch-key-shadow: inset 0 -2px 0 0 #282d55, inset 0 0 1px 1px #51577d,
-        0 2px 2px 0 rgba(3, 4, 9, 0.3);
-    --docsearch-footer-background: #1e2136;
-    --docsearch-footer-shadow: inset 0 1px 0 0 rgba(73, 76, 106, 0.5),
-        0 -4px 8px 0 rgba(0, 0, 0, 0.2);
-    --docsearch-muted-color: #7f8497;
+.bp-nav-brand,
+.bp-nav-cell,
+.brand-mark,
+.btn,
+.nav-link,
+.form-control,
+.form-select,
+.domain-link,
+.vt-link {
+    transition:
+        background-color var(--bp-ease),
+        color var(--bp-ease),
+        border-color var(--bp-ease),
+        box-shadow var(--bp-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-bs-theme="dark"] {
+        --bp-ease: 0s;
+    }
+}
+
+::selection {
+    background: rgba(var(--bp-accent-rgb), 0.35);
+}
+
+/* Labels: small capitals in monospace, like a drawing's annotations. */
+.bp-label,
+.nav-pills .nav-link,
+.btn:not(.btn-link):not(.btn-icon):not(.btn-clipboard):not(.btn-help):not(.btn-close),
+.table > thead th,
+.badge,
+.modal-title {
+    font-family: var(--bs-font-monospace);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.btn:not(.btn-link):not(.btn-icon):not(.btn-clipboard):not(.btn-help):not(.btn-close),
+.nav-pills .nav-link {
+    font-size: 0.78rem;
+}
+
+.table > thead th {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+}
+
+/* A section heading with a thin rule running out to the right. */
+.bp-label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--bs-secondary-color);
+}
+
+.bp-label::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--bp-rule);
 }
 
 .bd-content h2,
@@ -84,25 +182,17 @@ pre.test {
     --bs-heading-color: var(--bs-emphasis-color);
 }
 
-.bd-gutter {
-    --bs-gutter-x: 3rem;
-}
-
 .bd-title {
     --bs-heading-color: var(--bs-emphasis-color);
-    /* font-size: calc(1.425rem + 2.1vw) */
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
-/* @media (min-width: 1200px) {
-    .bd-title {
-        font-size: 3rem
-    }
-} */
-
-/* .bd-content dl>dt, */
-.bd-content > .table th,
-.bd-content > .table-responsive .table th {
-    color: var(--bs-emphasis-color);
+/* A word set in italic serif, for emphasis in a headline. */
+.bd-title em {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 400;
+    letter-spacing: 0;
 }
 
 .bd-content dl > dt {
@@ -112,47 +202,552 @@ pre.test {
 }
 
 .bd-content dl > dd {
-    color: rgb(251, 251, 254);
+    color: var(--bs-emphasis-color);
     margin-bottom: 0.25rem;
 }
 
+.bd-content dl.facts > dt {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    line-height: 1.9;
+    color: var(--bs-secondary-color);
+}
+
+.bd-content dl.facts > dd {
+    color: var(--bs-body-color);
+    overflow-wrap: anywhere;
+}
+
+/* Parts of the line above (e.g. header.d under a DKIM result) */
+.bd-content dl.facts > dt.fact-sub {
+    font-size: 0.7rem;
+    padding-left: 1.5rem;
+    color: var(--bs-tertiary-color);
+}
+
+@media (max-width: 575.98px) {
+    .bd-content dl > dt {
+        text-align: start;
+    }
+}
+
+/*
+ * The page is drawn as a sheet: a framed column bounded by full-height rules,
+ * divided into numbered sections by rules that run edge to edge, with a small
+ * cross where each one meets the frame.
+ */
+/* The page: the bar, the frame filling what's left, the footer at the bottom. */
+.page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* The app renders into #root, between the bar's page and the server-written footer. */
+.page > #root {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.frame {
+    position: relative;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    border-left: 1px solid var(--bp-rule);
+    border-right: 1px solid var(--bp-rule);
+}
+
+.frame-pad {
+    padding: 2rem 2.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .frame-pad {
+        padding: 1.5rem 1rem;
+    }
+}
+
+/* What the footer says about privacy and the data: plain sentences above its last row. */
+.footer-notes {
+    flex: none;
+    padding: 1.25rem 2.5rem;
+    border-top: 1px solid var(--bp-rule);
+    font-size: 0.8rem;
+    color: var(--bs-secondary-color);
+}
+
+.footer-notes p {
+    margin: 0;
+}
+
+.footer-notes p + p {
+    margin-top: 0.35rem;
+}
+
+/* The footer: the frame's last row, in the bars' small capitals. */
+.frame-footer {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 1rem 2.5rem;
+    border-top: 1px solid var(--bp-rule);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--bs-tertiary-color);
+}
+
+.frame-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.frame-footer a:hover,
+.frame-footer a:focus-visible {
+    color: var(--bp-accent);
+}
+
+@media (max-width: 767.98px) {
+    .footer-notes,
+    .frame-footer {
+        padding: 1rem;
+    }
+}
+
+.frame-section,
 .bd-group {
-    padding: 1.75em 30px;
-    border-top: 1px solid rgba(249, 249, 250, 0.2);
+    position: relative;
 }
 
-.bd-group-title {
-    border-bottom: 2px solid white;
-    padding-bottom: 8px;
-    margin-bottom: 0;
-    display: inline-block;
+/* The rule under a section, out to both edges of the window. */
+.frame-section::after,
+.bd-group::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 100vw;
+    transform: translateX(-50%);
+    border-bottom: 1px solid var(--bp-rule);
+    pointer-events: none;
 }
 
-.bg-group-section-title {
-    text-align: end;
+/* A cross where the rule meets each side of the frame. */
+.frame-section::before,
+.bd-group::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    right: -6px;
+    bottom: -6px;
+    height: 11px;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        linear-gradient(var(--bp-line), var(--bp-line)) 0 5px / 11px 1px no-repeat,
+        linear-gradient(var(--bp-line), var(--bp-line)) 5px 0 / 1px 11px no-repeat,
+        linear-gradient(var(--bp-line), var(--bp-line)) 100% 5px / 11px 1px no-repeat,
+        linear-gradient(var(--bp-line), var(--bp-line)) calc(100% - 5px) 0 / 1px 11px no-repeat;
+}
+
+/* A section's header: "01 / ROUTE" on the left, a note on the right. */
+.section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0.85rem 2.5rem;
+    border-bottom: 1px solid var(--bp-rule);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
     font-weight: 700;
-    color: rgb(251, 251, 254);
-    font-size: 1em;
-    vertical-align: middle;
-    transform: translateX(-5px);
+    line-height: 1.5;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--bs-emphasis-color);
 }
 
-.bd-navbar {
-    padding: 0.75rem 0;
-    /* background-color: transparent; */
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.15);
-    /* background-color: #1e293b; */
-    /* background-image: linear-gradient(rgba(var(--bd-violet-rgb), 1), rgba(var(--bd-violet-rgb), 0.95)); */
-    background-image: linear-gradient(
-        90deg,
-        rgba(33, 62, 111, 1) 0%,
-        rgba(33, 62, 111, 0.95) 100%
-    );
+.section-index,
+.section-aside {
+    font-weight: 400;
+    color: var(--bs-tertiary-color);
 }
 
-.records td code {
-    line-break: anywhere;
+/* The bars inside a tab number themselves, carrying on from the bars above them. */
+.results .tab-pane {
+    counter-reset: section 1;
+}
+
+.section-bar--counted {
+    counter-increment: section;
+}
+
+.section-bar--counted .section-title::before {
+    content: counter(section, decimal-leading-zero) " / ";
+    font-weight: 400;
+    color: var(--bs-tertiary-color);
+}
+
+/* Its help button sits with the title, at the size of the bar's capitals. */
+.section-bar .btn-help {
+    padding: 0 0.25em;
+    font-size: 0.85rem;
+    vertical-align: baseline;
+    color: var(--bs-tertiary-color);
+}
+
+/* The promise that nothing is uploaded: brighter than the bar's other notes, with the shield in the accent. */
+.privacy-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    color: var(--bs-body-color);
+}
+
+.privacy-note .bi {
+    font-size: 0.95rem;
+    color: var(--bp-accent);
+}
+
+.section-aside .btn-link {
+    font-size: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    vertical-align: baseline;
+}
+
+@media (max-width: 767.98px) {
+    .section-bar {
+        padding: 0.75rem 1rem;
+    }
+}
+
+/* The bar: the mark, then cells divided by thin rules; the main action a solid block at the right edge. */
+.bp-nav {
+    flex: none;
+    height: 3.25rem;
+    background: var(--bp-deep);
+    border-bottom: 1px solid var(--bp-rule-strong);
+}
+
+/* The bar's cells line up with the page's frame below. */
+.bp-nav-inner {
+    display: flex;
+    align-items: stretch;
+    height: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    border-left: 1px solid var(--bp-rule);
+    border-right: 1px solid var(--bp-rule);
+}
+
+.bp-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 1.25rem;
+    border-right: 1px solid var(--bp-rule);
+    font-family: var(--bs-font-monospace);
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+}
+
+/* Hovered, the cell takes the disc's chartreuse: the badge melts into the cell. */
+.bp-nav-brand:hover,
+.bp-nav-brand:focus-visible {
+    background: var(--bp-accent);
+    color: var(--bp-deep) !important;
+    outline: none;
+}
+
+.bp-nav-brand:hover .brand-mark,
+.bp-nav-brand:focus-visible .brand-mark {
+    box-shadow: none;
+}
+
+.bp-nav-cell {
+    display: flex;
+    align-items: center;
+    padding: 0 1.25rem;
+    border: 0;
+    border-left: 1px solid var(--bp-rule);
+    background: transparent;
+    color: var(--bp-line);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+
+.bp-nav-cell:hover,
+.bp-nav-cell:focus-visible {
+    background: rgba(var(--bp-line-rgb), 0.08);
+    outline: none;
+}
+
+.bp-nav-cell--solid {
+    background: var(--bp-line);
+    color: var(--bp-ink);
+}
+
+.bp-nav-cell--solid:hover,
+.bp-nav-cell--solid:focus-visible {
+    background: var(--bp-accent);
+}
+
+/* The site's mark in a chartreuse disc. */
+.brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--bp-accent);
+    color: var(--bp-deep);
+    font-size: 1.15rem;
+    box-shadow:
+        0 0 0 1px var(--bp-deep),
+        0 0 0 2px rgba(var(--bp-accent-rgb), 0.5);
+}
+
+/* Buttons: thin outlines; the primary one is drawn solid in the line color. */
+.btn-primary {
+    --bs-btn-color: var(--bp-ink);
+    --bs-btn-bg: var(--bp-line);
+    --bs-btn-border-color: var(--bp-line);
+    --bs-btn-hover-color: var(--bp-ink);
+    --bs-btn-hover-bg: var(--bp-accent);
+    --bs-btn-hover-border-color: var(--bp-accent);
+    --bs-btn-active-color: var(--bp-ink);
+    --bs-btn-active-bg: var(--bp-accent);
+    --bs-btn-active-border-color: var(--bp-accent);
+    --bs-btn-disabled-color: var(--bp-ink);
+    --bs-btn-disabled-bg: rgba(var(--bp-line-rgb), 0.5);
+    --bs-btn-disabled-border-color: transparent;
+}
+
+.btn-outline-light,
+.btn-outline-secondary {
+    --bs-btn-color: var(--bp-line);
+    --bs-btn-border-color: var(--bp-rule-strong);
+    --bs-btn-hover-color: var(--bp-ink);
+    --bs-btn-hover-bg: var(--bp-line);
+    --bs-btn-hover-border-color: var(--bp-line);
+    --bs-btn-active-color: var(--bp-ink);
+    --bs-btn-active-bg: var(--bp-accent);
+    --bs-btn-active-border-color: var(--bp-accent);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--bp-danger);
+    --bs-btn-border-color: var(--bp-danger);
+    --bs-btn-hover-color: var(--bp-ink);
+    --bs-btn-hover-bg: var(--bp-danger);
+    --bs-btn-hover-border-color: var(--bp-danger);
+}
+
+.btn-link {
+    --bs-btn-color: var(--bp-line);
+    --bs-btn-hover-color: var(--bp-accent);
+}
+
+.btn-link.link-danger {
+    color: var(--bp-danger) !important;
+}
+
+/* Tabs: one segmented control, joined boxes; the open one drawn solid. */
+.nav-pills {
+    --bs-nav-pills-border-radius: 0;
+    --bs-nav-pills-link-active-bg: var(--bp-line);
+    --bs-nav-pills-link-active-color: var(--bp-ink);
+    --bs-nav-link-color: var(--bp-line);
+    --bs-nav-link-hover-color: var(--bp-accent);
+}
+
+.nav-pills .nav-link {
+    border: 1px solid var(--bp-rule-strong);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+}
+
+.nav-pills .nav-item + .nav-item .nav-link {
+    border-left: 0;
+}
+
+/* The view switch, in the right of its section's bar. */
+.bar-tabs {
+    flex-wrap: wrap;
+}
+
+/*
+ * Phones: the report's six views as an even 3 × 2 grid instead of a wrapped
+ * row. The grid draws the outer top and left edges, each cell its right and
+ * bottom, so every line is single and no cell loses an edge where a row breaks.
+ */
+@media (max-width: 575.98px) {
+    .tab-dock .bar-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid var(--bp-rule-strong);
+        border-left: 1px solid var(--bp-rule-strong);
+    }
+
+    .tab-dock .bar-tabs .nav-link,
+    .tab-dock .bar-tabs .nav-item + .nav-item .nav-link {
+        /* Block-level, so it fills the cell from the top instead of sitting on a text line. */
+        display: flex;
+        width: 100%;
+        height: 100%;
+        justify-content: center;
+        padding-inline: 0.25rem;
+        border: 0;
+        border-right: 1px solid var(--bp-rule-strong);
+        border-bottom: 1px solid var(--bp-rule-strong);
+        letter-spacing: 0.08em;
+    }
+}
+
+/* The report's view switch, under the subject. */
+.tab-dock {
+    /* No space above: it's the last row of the title section, whose closing rule (from .frame-section) runs under it. */
+    padding: 0 2.5rem 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .tab-dock {
+        padding: 0 1rem 1rem;
+    }
+}
+
+.bar-tabs .nav-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.75rem;
+    font-size: 0.68rem;
+}
+
+/* Alerts: a panel with a bar of their color down the left. */
+.alert {
+    --bs-alert-bg: var(--bp-panel);
+    --bs-alert-color: var(--bs-body-color);
+    --bs-alert-border-color: var(--bp-rule-strong);
+    border-left-width: 3px;
+}
+
+.alert-danger {
+    --bs-alert-color: #ffd9d4;
+    --bs-alert-border-color: var(--bp-danger);
+    --bs-alert-bg: rgba(var(--bp-danger-rgb), 0.1);
+}
+
+.alert-warning {
+    --bs-alert-color: #ffeac0;
+    --bs-alert-border-color: var(--bp-warning);
+    --bs-alert-bg: rgba(var(--bp-warning-rgb), 0.08);
+}
+
+.alert-info {
+    --bs-alert-color: #d6edff;
+    --bs-alert-border-color: var(--bp-info);
+    --bs-alert-bg: rgba(var(--bp-info-rgb), 0.08);
+}
+
+.text-danger {
+    color: var(--bp-danger) !important;
+}
+
+/* Badges: solid in their color, the text in the ground's deep blue. */
+.badge.bg-success,
+.badge.bg-danger,
+.badge.bg-warning,
+.badge.bg-info,
+.badge.text-bg-danger {
+    color: var(--bp-deep) !important;
+}
+
+.badge.text-bg-danger {
+    background-color: var(--bp-danger) !important;
+}
+
+.badge.bg-secondary,
+.badge.text-bg-secondary,
+.badge.bg-dark,
+.badge.text-bg-dark {
+    background-color: transparent !important;
+    color: var(--bs-secondary-color) !important;
+    box-shadow: inset 0 0 0 1px var(--bp-rule-strong);
+}
+
+/* Fields: dark wells with thin rules; focus in the marker color. */
+.form-control,
+.form-select {
+    background-color: var(--bp-deep);
+    border-color: var(--bp-rule);
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bp-deep);
+    border-color: var(--bp-accent);
+    box-shadow: 0 0 0 0.15rem rgba(var(--bp-accent-rgb), 0.3);
+}
+
+.form-check-input:checked {
+    background-color: var(--bp-accent);
+    border-color: var(--bp-accent);
+}
+
+.table,
+.table-dark {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--bs-body-color);
+    --bs-table-border-color: var(--bp-rule);
+    --bs-table-striped-bg: rgba(var(--bp-line-rgb), 0.035);
+    --bs-table-striped-color: var(--bs-body-color);
+    --bs-table-hover-bg: rgba(var(--bp-line-rgb), 0.06);
+}
+
+.modal {
+    --bs-modal-bg: var(--bp-panel);
+    --bs-modal-border-color: var(--bp-rule-strong);
+    --bs-modal-header-border-color: var(--bp-rule);
+}
+
+.list-group {
+    --bs-list-group-bg: transparent;
+    --bs-list-group-border-color: var(--bp-rule);
+}
+
+.tooltip {
+    --bs-tooltip-bg: var(--bp-line);
+    --bs-tooltip-color: var(--bp-ink);
+}
+
+.popover {
+    --bs-popover-bg: var(--bp-panel-2);
+    --bs-popover-border-color: var(--bp-rule-strong);
+    --bs-popover-body-color: var(--bs-body-color);
+}
+
+.spinner-border {
+    color: var(--bp-accent);
+}
+
+.placeholder {
+    background-color: var(--bp-line);
 }
 
 .highlight {
@@ -160,6 +755,7 @@ pre.test {
     padding: 0.75rem 1.5rem;
     margin-bottom: 1rem;
     background-color: var(--bd-pre-bg);
+    border: 1px solid var(--bp-rule);
 }
 
 @media (min-width: 768px) {
@@ -174,8 +770,10 @@ pre.test {
     margin-top: 0.8125rem;
     margin-right: 1.875rem;
     margin-bottom: 0;
-    overflow: overlay;
-    white-space: pre;
+    max-height: 70vh;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     background-color: transparent;
     border: 0;
 }
@@ -187,93 +785,318 @@ pre.test {
 }
 
 .bd-code-snippet {
-    margin: 0 -1.5rem 1rem;
+    margin: 0 0 1rem;
 }
 
 .bd-code-snippet .highlight {
     margin-bottom: 0;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
 }
 
-.bd-code-snippet .bd-example {
-    margin: 0;
+
+.code-copy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
+.btn-clipboard,
+.btn-help,
+.btn-icon {
+    padding: 0.35em 0.5em;
+    line-height: 1;
+    color: var(--bs-body-color);
     border: 0;
+    border-radius: 0.25rem;
 }
 
-@media (min-width: 768px) {
-    .bd-code-snippet {
-        margin-right: 0;
-        margin-left: 0;
-        border-radius: 0.375rem;
+.btn-clipboard:hover,
+.btn-help:hover,
+.btn-icon:hover {
+    color: var(--bp-accent);
+}
+
+.tip-multiline .tooltip-inner {
+    white-space: pre-line;
+    text-align: left;
+    max-width: 360px;
+}
+
+.section-loading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.75em 30px;
+    color: var(--bs-secondary-color);
+}
+
+/* Tiles that share their borders: each with a header row (its name, its number) over its text. */
+.tile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    border-top: 1px solid var(--bp-rule);
+    border-left: 1px solid var(--bp-rule);
+}
+
+.tile {
+    border-right: 1px solid var(--bp-rule);
+    border-bottom: 1px solid var(--bp-rule);
+}
+
+.tile-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 0.7rem 1.25rem;
+    border-bottom: 1px solid var(--bp-rule);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+}
+
+.tile-head h4 {
+    margin: 0;
+    font-size: inherit;
+    letter-spacing: inherit;
+    color: var(--bs-emphasis-color);
+}
+
+.tile-head span {
+    color: var(--bs-tertiary-color);
+}
+
+.tile p {
+    margin: 0;
+    padding: 1rem 1.25rem 1.25rem;
+    color: var(--bs-secondary-color);
+}
+
+/*
+ * Cells: parts of a section side by side, divided by a rule. Stacked, divided
+ * by a rule across, on narrow screens.
+ */
+.cell-row {
+    display: flex;
+}
+
+.cell {
+    min-width: 0;
+}
+
+.cell + .cell {
+    border-left: 1px solid var(--bp-rule);
+}
+
+@media (max-width: 991.98px) {
+    .cell-row {
+        flex-direction: column;
+    }
+    .cell + .cell {
+        border-left: 0;
+        border-top: 1px solid var(--bp-rule);
     }
 }
 
-.search-form {
-    border-radius: var(--bs-border-radius);
-    align-items: center;
-    /* background: var(--docsearch-searchbox-focus-background); */
-    border-radius: 4px;
-    box-shadow: var(--docsearch-searchbox-shadow);
-    display: flex;
-    height: var(--docsearch-searchbox-height);
-    margin: 0;
-    padding: 0 var(--docsearch-spacing);
+/* The title block: what the email is, across the frame. */
+.cell--title {
+    flex: 1 1 50%;
+    padding: 2rem 2.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .cell--title {
+        padding: 1.5rem 1rem;
+    }
+}
+
+/* ---- .janus ---- */
+
+/* This site's mark: white on its own magenta, in place of the shared marker color. */
+[data-bs-theme="dark"] {
+    --janus-magenta: #ed1977;
+    --janus-magenta-rgb: 237, 25, 119;
+}
+
+.brand-mark {
+    background: var(--janus-magenta);
+    box-shadow:
+        0 0 0 1px var(--bp-deep),
+        0 0 0 2px rgba(var(--janus-magenta-rgb), 0.5);
+}
+
+.brand-mark img {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* A drop over the input: the panel lights up in the marker color. */
+.drop-zone {
+    transition:
+        background-color var(--bp-ease),
+        box-shadow var(--bp-ease);
+}
+
+.drop-zone--active {
+    background-color: rgba(var(--bp-accent-rgb), 0.06);
+    box-shadow: inset 0 0 0 1px var(--bp-accent);
+}
+
+/* The pasted source: a dark well with corner marks, like a region marked out on a drawing. */
+.source-well {
     position: relative;
-    width: 100%;
+    --mark: var(--bp-line);
 }
 
-.search-magnifier-label {
-    align-items: center;
-    color: var(--docsearch-highlight-color);
+.source-well::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)),
+        linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark)), linear-gradient(var(--mark), var(--mark));
+    background-repeat: no-repeat;
+    background-size:
+        14px 1px,
+        1px 14px,
+        14px 1px,
+        1px 14px,
+        14px 1px,
+        1px 14px,
+        14px 1px,
+        1px 14px;
+    background-position:
+        0 0,
+        0 0,
+        100% 0,
+        100% 0,
+        0 100%,
+        0 100%,
+        100% 100%,
+        100% 100%;
+}
+
+.source-well:focus-within {
+    --mark: var(--bp-accent);
+}
+
+.source-input {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.85rem;
+    tab-size: 4;
+    white-space: pre;
+    min-height: 16rem;
+    border-style: dashed;
+    border-color: var(--bp-rule-strong);
+}
+
+/*
+ * The results. Each tab's sections are a bar and a group, both the frame's
+ * full width; anything else at a tab's top level is set in from the frame.
+ */
+.results .tab-pane > :not(.section-bar):not(.bd-group):not(.frame-section) {
+    margin-inline: 2.5rem;
+}
+
+.results .tab-pane > .alert:first-child,
+.results .tab-pane > .alert + .alert {
+    margin-top: 1.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .results .tab-pane > :not(.section-bar):not(.bd-group):not(.frame-section) {
+        margin-inline: 1rem;
+    }
+}
+
+/* A group: the body under a section's bar, ruled off below. */
+.bd-group {
+    margin: 0;
+    padding: 1.75rem 1.75rem;
+}
+
+/* Blocks with padding of their own lose the row's, so they're set in by a margin instead, to line up with the rest. */
+.bd-group.row > .alert,
+.bd-group.row > .route-flow,
+.bd-group.row > .mime-tree,
+.bd-group.row > .nav,
+.bd-group.row > .google-map,
+.bd-group.row > .message-preview {
+    width: calc(100% - var(--bs-gutter-x));
+    margin-inline: calc(var(--bs-gutter-x) * 0.5);
+}
+
+/* Not a Bootstrap row, so no column padding to make up the rest of the inset. */
+.bd-group:not(.row) {
+    padding-inline: 2.5rem;
+}
+
+@media (max-width: 767.98px) {
+    .bd-group {
+        padding: 1.5rem 0.25rem;
+    }
+
+    .bd-group:not(.row) {
+        padding-inline: 1rem;
+    }
+}
+
+/* In a cell, the group is ruled off by the section around it. */
+.cell .bd-group::before,
+.cell .bd-group::after {
+    display: none;
+}
+
+/* The summary's overview beside its map. */
+.cell--overview {
+    flex: 1 1 66%;
+}
+
+.cell--map {
+    flex: 0 0 34%;
     display: flex;
-    justify-content: center;
+    flex-direction: column;
 }
 
-.search-magnifier-label svg {
-    height: 24px;
-    width: 24px;
-    stroke-width: 1.6;
-}
-
-.search-input {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    color: var(--docsearch-text-color);
+.cell--map > * {
     flex: 1;
-    font: inherit;
-    font-size: inherit;
-    font-size: 1.2em;
-    height: 100%;
-    outline: none;
-    padding: 0 0 0 8px;
-    width: 80%;
+}
+
+.cell--map .google-map {
+    border: 0;
+}
+
+/* Sub-headings inside a group: the bars' small capitals, without the bar. */
+.group-heading {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--bs-secondary-color);
 }
 
 .spf-fail {
-    color: #ec4848 !important;
+    color: var(--bp-danger) !important;
 }
 
 .spf-softfail {
-    color: #ecd948 !important;
+    color: var(--bp-warning) !important;
 }
 
-/* .spf-neutral {} */
-
 .spf-pass {
-    color: #48ec61 !important;
+    color: var(--bp-accent) !important;
 }
 
 .google-map {
     width: 100%;
     height: 400px;
-    border-radius: 5px;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--bp-rule);
+    background: var(--bp-deep);
 }
 
-.google-map--tall {
-    height: 700px;
+.google-map--route {
+    height: 520px;
 }
 
 .gm-style .gm-style-iw {
@@ -284,33 +1107,14 @@ pre.test {
     font-weight: 700;
 }
 
-.error {
-    color: red;
-}
-
-.btn-clipboard,
-.btn-help {
-    padding: 0.5em;
-    line-height: 1;
-    color: var(--bs-body-color);
-    border: 0;
-    border-radius: 0.25rem;
-}
-
-/* ---- React front-end additions ---- */
-
-.section-loading {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 1.75em 30px;
-    color: var(--bs-secondary-color);
-}
-
 .tab-spinner {
-    --bs-spinner-width: 0.75rem;
-    --bs-spinner-height: 0.75rem;
+    --bs-spinner-width: 0.7rem;
+    --bs-spinner-height: 0.7rem;
     --bs-spinner-border-width: 0.15em;
+}
+
+.nav-link.active .tab-spinner {
+    color: var(--bp-ink);
 }
 
 .map-single {
@@ -323,7 +1127,7 @@ pre.test {
     align-items: center;
     justify-content: center;
     color: var(--bs-secondary-color);
-    background: var(--bs-tertiary-bg);
+    background: var(--bp-deep);
 }
 
 .map-info {
@@ -331,77 +1135,16 @@ pre.test {
     line-height: 1.5;
 }
 
-.tip-multiline .tooltip-inner {
-    white-space: pre-line;
-    text-align: left;
-    max-width: 360px;
-}
-
-.record-host {
-    min-width: 14rem;
-    overflow-wrap: anywhere;
-}
-
-.record-value code {
+.records td code {
     line-break: anywhere;
-}
-
-.record-part {
-    margin-right: 0.75em;
-    border-bottom: 1px dotted var(--bs-secondary-color);
-    cursor: help;
-}
-
-.code-copy {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
-}
-
-.spf-modifier {
-    color: var(--bs-info) !important;
-}
-
-.spf-tree {
-    margin: 0.25rem 0 0.5rem;
-    padding-left: 1.25rem;
-    font-family: var(--bs-font-monospace);
-    font-size: 0.875em;
 }
 
 details > summary {
     cursor: pointer;
 }
 
-.pre-line {
-    white-space: pre-line;
-}
-
-/* ---- .janus ---- */
-
-.navbar-brand {
-    font-size: 1.15rem;
-}
-
-.source-input {
-    font-family: var(--bs-font-monospace);
-    font-size: 0.85rem;
-    tab-size: 4;
-    white-space: pre;
-    min-height: 16rem;
-}
-
-.drop-zone {
-    border: 2px dashed transparent;
-    border-radius: var(--bs-border-radius-lg);
-    padding: 1rem;
-    margin: -1rem;
-    transition: border-color 0.15s, background-color 0.15s;
-}
-
-.drop-zone--active {
-    border-color: var(--bd-violet);
-    background-color: rgba(var(--bd-violet-rgb), 0.08);
+details > summary:hover {
+    color: var(--bp-accent);
 }
 
 .dotted {
@@ -412,11 +1155,12 @@ details > summary {
 .domain-link {
     color: inherit;
     text-decoration: none;
-    border-bottom: 1px dotted rgba(var(--bd-violet-rgb), 0.8);
+    border-bottom: 1px dotted var(--bp-rule-strong);
 }
 
 .domain-link:hover {
-    color: var(--bd-violet);
+    color: var(--bp-accent);
+    border-bottom-color: var(--bp-accent);
 }
 
 .url-text .url-dim {
@@ -425,10 +1169,10 @@ details > summary {
 
 .url-text .url-domain {
     padding: 0 0.15em;
-    color: #fff;
+    color: var(--bs-emphasis-color);
     font-weight: 600;
-    background-color: rgba(var(--bd-violet-rgb), 0.45);
-    border-radius: 0.2em;
+    background-color: rgba(var(--bp-accent-rgb), 0.18);
+    box-shadow: inset 0 -1px 0 var(--bp-accent);
 }
 
 .vt-link {
@@ -437,12 +1181,12 @@ details > summary {
 }
 
 .vt-link:hover {
-    color: var(--bd-violet);
+    color: var(--bp-accent);
 }
 
 .link-forward {
     padding-left: 0.75rem;
-    border-left: 2px solid rgba(var(--bd-violet-rgb), 0.6);
+    border-left: 1px solid var(--bp-rule-strong);
 }
 
 .ip-label code {
@@ -456,50 +1200,65 @@ details > summary {
     cursor: help;
 }
 
-.bd-content dl.facts > dt {
-    font-weight: 500;
-    color: var(--bs-secondary-color);
-}
-
-.bd-content dl.facts > dd {
-    color: var(--bs-body-color);
-    overflow-wrap: anywhere;
-}
-
 /* Route flow: stops joined by links, left to right, wrapping. */
 .route-flow {
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     align-items: stretch;
-    gap: 0.5rem 0;
+    /* Room between rows for a wrapped arrow to run back to the left. */
+    gap: 1.5rem 0;
     list-style: none;
     padding: 0;
     margin: 0;
 }
 
+/* A stop with the link leaving it: they wrap together, so a row ends on an arrow. */
+.route-seg {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: stretch;
+}
+
+/* The arrow that ends a row is drawn by the overlay instead, turning back to the next row. */
+.route-link--wrapped .route-arrow {
+    visibility: hidden;
+}
+
+/* Wrapped arrows, drawn over the flow; their return run sits in the margin left of the first stop. */
+.route-turns {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+}
+
 .route-stop {
-    flex: 0 1 14rem;
+    /* A width, not a flex basis: a stop's group with its link is then sized to the stop, not to its longest unbroken name. */
+    flex: 0 1 auto;
+    width: 14rem;
     min-width: 11rem;
     padding: 0.75rem 0.9rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: var(--bs-border-radius-lg);
-    background: var(--bs-tertiary-bg);
+    border: 1px solid var(--bp-rule-strong);
+    background: var(--bp-panel);
 }
 
 .route-stop--origin {
-    border-color: rgba(var(--bd-violet-rgb), 0.6);
+    border-color: var(--bp-line);
 }
 
 .route-stop--sender {
-    border-color: rgba(var(--bs-warning-rgb), 0.7);
+    border-color: var(--bp-warning);
 }
 
 .route-stop--sender .route-role {
-    color: var(--bs-warning-text-emphasis);
+    color: var(--bp-warning);
 }
 
 .route-stop--last {
-    border-color: rgba(var(--bd-teal-rgb), 0.7);
+    border-color: var(--bp-accent);
 }
 
 .route-stop-head {
@@ -509,6 +1268,7 @@ details > summary {
     margin-bottom: 0.25rem;
 }
 
+/* The stop's number: a small solid block, as the bar's main action is. */
 .route-step {
     display: inline-flex;
     align-items: center;
@@ -516,23 +1276,29 @@ details > summary {
     min-width: 1.6rem;
     height: 1.6rem;
     padding: 0 0.35rem;
-    border-radius: 999px;
-    background: var(--bd-violet-bg);
-    color: #fff;
-    font-size: 0.8rem;
+    background: var(--bp-line);
+    color: var(--bp-ink);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
+.route-stop--last .route-step {
+    background: var(--bp-accent);
+}
+
 .route-role {
-    font-size: 0.75rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.68rem;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.12em;
     color: var(--bs-secondary-color);
 }
 
 .route-name {
     font-weight: 600;
     line-height: 1.25;
+    color: var(--bs-emphasis-color);
 }
 
 .route-link {
@@ -561,7 +1327,10 @@ details > summary {
 }
 
 .route-link-label {
-    font-weight: 600;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
 }
 
 .route-link-protocol,
@@ -569,35 +1338,35 @@ details > summary {
     color: var(--bs-secondary-color);
 }
 
-/* The arrow under each link: a line plus a head, in the link's colour. */
+/* The arrow under each link: a thin line plus a head, in the link's colour. */
 .route-arrow {
     position: absolute;
     left: 0;
     right: 0.4rem;
     bottom: 0.3rem;
-    border-top: 2px solid currentColor;
+    border-top: 1px solid currentColor;
 }
 
 .route-arrow::after {
     content: "";
     position: absolute;
-    right: -0.45rem;
-    top: -0.4rem;
-    border: 0.35rem solid transparent;
-    border-left: 0.45rem solid currentColor;
+    right: -0.4rem;
+    top: -0.3rem;
+    border: 0.3rem solid transparent;
+    border-left: 0.4rem solid currentColor;
 }
 
 .link-encrypted {
-    color: #48ec61;
+    color: var(--bp-accent);
 }
 
 .link-unencrypted {
-    color: #ec4848;
+    color: var(--bp-danger);
 }
 
 .link-local,
 .link-internal {
-    color: #6ea8fe;
+    color: var(--bp-info);
 }
 
 .link-unknown {
@@ -610,7 +1379,7 @@ details > summary {
 }
 
 .route-flow--compact .route-stop {
-    flex-basis: 11rem;
+    width: 11rem;
     min-width: 9rem;
     padding: 0.5rem 0.7rem;
 }
@@ -623,10 +1392,16 @@ details > summary {
 @media (max-width: 575.98px) {
     .route-flow {
         flex-direction: column;
+        gap: 0;
     }
 
-    .route-stop {
-        flex-basis: auto;
+    .route-seg {
+        flex-direction: column;
+    }
+
+    .route-stop,
+    .route-flow--compact .route-stop {
+        width: auto;
     }
 
     .route-link,
@@ -649,77 +1424,50 @@ details > summary {
         top: -0.25rem;
         bottom: -0.25rem;
         border-top: 0;
-        border-left: 2px solid currentColor;
+        border-left: 1px solid currentColor;
     }
 
     .route-arrow::after {
         right: auto;
-        left: -0.45rem;
+        left: -0.35rem;
         top: auto;
-        bottom: -0.45rem;
-        border: 0.35rem solid transparent;
-        border-top: 0.45rem solid currentColor;
+        bottom: -0.4rem;
+        border: 0.3rem solid transparent;
+        border-top: 0.4rem solid currentColor;
     }
 }
 
 .security-badge {
     display: inline-flex;
     align-items: center;
-    gap: 0.3em;
+    gap: 0.35em;
     padding: 0.15em 0.55em;
     border: 1px solid currentColor;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     cursor: help;
 }
 
 .hop {
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
+    /* Vertical only: the sides come from the group's row, which sets every block in from the frame. */
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--bp-rule);
 }
 
 .hop:last-child {
     border-bottom: 0;
 }
 
-.google-map--route {
-    height: 520px;
-}
-
 .headers-filter {
     max-width: 22rem;
-}
-
-.header-row {
-    display: grid;
-    grid-template-columns: minmax(10rem, 16rem) 1fr;
-    gap: 0.25rem 1.5rem;
-    padding: 0.9rem 0;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
-}
-
-.header-row:last-child {
-    border-bottom: 0;
-}
-
-.header-row-name {
-    overflow-wrap: anywhere;
 }
 
 .header-name {
     font-size: 0.9rem;
     color: var(--bd-callout-code-color);
-}
-
-.header-row-name .btn-clipboard {
-    opacity: 0;
-    transition: opacity 0.15s;
-}
-
-.header-row:hover .btn-clipboard,
-.header-row-name .btn-clipboard:focus {
-    opacity: 1;
 }
 
 .header-row-body {
@@ -734,169 +1482,13 @@ details > summary {
     overflow-wrap: anywhere;
 }
 
-@media (max-width: 767.98px) {
-    .header-row {
-        grid-template-columns: 1fr;
-    }
-}
-
 .header-block {
-    padding: 0.75rem 0 1rem;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
+    padding-block: 0.75rem 1rem;
+    border-bottom: 1px solid var(--bp-rule);
 }
 
 .header-block:last-child {
     border-bottom: 0;
-}
-
-.mime-tree,
-.mime-tree ul {
-    list-style: none;
-    padding-left: 1.25rem;
-    margin: 0;
-}
-
-.mime-tree {
-    padding-left: 0;
-}
-
-.mime-tree li {
-    position: relative;
-    padding: 0.15rem 0;
-}
-
-.mime-tree ul li::before {
-    content: "└";
-    position: absolute;
-    left: -1rem;
-    color: var(--bs-secondary-color);
-}
-
-.message-preview {
-    width: 100%;
-    height: 600px;
-    border: 0;
-    border-radius: var(--bs-border-radius);
-    background: #fff;
-}
-
-.notes li {
-    margin-bottom: 0.35rem;
-}
-
-.highlight pre {
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-
-/* Stacked label/value rows read better left-aligned. */
-@media (max-width: 575.98px) {
-    .bd-content dl > dt {
-        text-align: start;
-    }
-}
-
-/* Who sent it / where to report it */
-.contents {
-    display: contents;
-}
-
-.report-targets {
-    padding-left: 1.4rem;
-    margin-bottom: 0.75rem;
-}
-
-.report-target {
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
-}
-
-.report-target:last-child {
-    border-bottom: 0;
-}
-
-.report-target::marker {
-    font-weight: 700;
-    color: var(--bd-violet);
-}
-
-/* Live authentication checks */
-.check-status {
-    display: flex;
-    gap: 0.6rem;
-    align-items: flex-start;
-    padding: 0.35rem 0;
-    font-size: 1.05rem;
-}
-
-.check-status > .bi {
-    font-size: 1.2rem;
-    line-height: 1.4;
-}
-
-.check-status-text {
-    color: var(--bs-body-color);
-}
-
-.check-list {
-    list-style: none;
-    padding-left: 0;
-}
-
-.check-list li {
-    padding: 0.15rem 0;
-}
-
-/* Overview cards: what the email recorded vs. this page's live check */
-.auth-sources {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.15rem 0.75rem;
-    margin: 0.6rem 0 0;
-    padding-top: 0.5rem;
-    border-top: 1px solid var(--bs-border-color-translucent);
-    font-size: 0.875em;
-}
-
-.auth-sources dt {
-    font-weight: normal;
-    color: var(--bs-secondary-color);
-}
-
-.auth-sources dd {
-    margin: 0;
-}
-
-.dkim-check {
-    padding: 0.5rem 0 1.25rem;
-    border-bottom: 1px solid var(--bs-border-color-translucent);
-}
-
-.dkim-check:last-child {
-    border-bottom: 0;
-}
-
-.spf-trace ul {
-    list-style: none;
-    padding-left: 1.25rem;
-    margin: 0.25rem 0 0.5rem;
-}
-
-.spf-trace .spf-trace {
-    border-left: 2px solid var(--bs-border-color);
-    padding-left: 0.75rem;
-    margin: 0.25rem 0 0.25rem 0.5rem;
-}
-
-.spf-term-match {
-    font-weight: 600;
-}
-
-/* Parts of the line above (e.g. header.d under a DKIM result) */
-.bd-content dl.facts > dt.fact-sub {
-    font-weight: 400;
-    font-size: 0.9em;
-    padding-left: 1.5rem;
 }
 
 /* Headers tab: one row per header, in message order */
@@ -929,13 +1521,169 @@ details > summary {
     }
 }
 
+.mime-tree,
+.mime-tree ul {
+    list-style: none;
+    padding-left: 1.25rem;
+    margin: 0;
+}
+
+.mime-tree {
+    padding-left: 0;
+}
+
+.mime-tree li {
+    position: relative;
+    padding: 0.15rem 0;
+}
+
+.mime-tree ul li::before {
+    content: "└";
+    position: absolute;
+    left: -1rem;
+    color: var(--bs-tertiary-color);
+}
+
+/* The message itself keeps its own colors, white unless it says otherwise, as a mail program shows it. */
+.message-preview {
+    width: 100%;
+    height: 600px;
+    border: 1px solid var(--bp-line);
+    outline: 1px solid var(--bp-rule);
+    outline-offset: 3px;
+    background: #fff;
+}
+
+.notes li {
+    margin-bottom: 0.35rem;
+}
+
+/* Who sent it / where to report it */
+.contents {
+    display: contents;
+}
+
+/* What the row would give its own children: a wrapper drawn as nothing passes it on to the label and value inside. */
+.row > .contents > * {
+    flex-shrink: 0;
+    padding-inline: calc(var(--bs-gutter-x) * 0.5);
+}
+
+@media (max-width: 575.98px) {
+    .row > .contents > * {
+        width: 100%;
+    }
+}
+
+.report-targets {
+    padding-left: 1.4rem;
+}
+
+/* In a group's row, the row's column padding would replace the list's own indent and leave the numbers outside. */
+.bd-group.row > .report-targets {
+    padding-left: calc(var(--bs-gutter-x) * 0.5 + 1.4rem);
+    margin-bottom: 0.75rem;
+}
+
+.report-target {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--bp-rule);
+}
+
+.report-target:last-child {
+    border-bottom: 0;
+}
+
+.report-target::marker {
+    font-family: var(--bs-font-monospace);
+    font-weight: 700;
+    color: var(--bp-accent);
+}
+
+/* Live authentication checks */
+.check-status {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    /* Vertical only: in a group's row, the sides come from the row. */
+    padding-block: 0.35rem;
+    font-size: 1.05rem;
+}
+
+.check-status > .bi {
+    font-size: 1.2rem;
+    line-height: 1.4;
+}
+
+.check-status-text {
+    color: var(--bs-body-color);
+}
+
+.check-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+/* Directly in a group's row, keep the row's inset rather than the list's zero. */
+.bd-group.row > .check-list {
+    padding-left: calc(var(--bs-gutter-x) * 0.5);
+}
+
+.check-list li {
+    padding: 0.15rem 0;
+}
+
+/* Overview cards: what the email recorded vs. this page's live check */
+.auth-sources {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    margin: 0.6rem 0 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--bp-rule);
+    font-size: 0.875em;
+}
+
+.auth-sources dt {
+    font-weight: normal;
+    color: var(--bs-secondary-color);
+}
+
+.auth-sources dd {
+    margin: 0;
+}
+
+.dkim-check {
+    padding-block: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--bp-rule);
+}
+
+.dkim-check:last-child {
+    border-bottom: 0;
+}
+
+.spf-trace ul {
+    list-style: none;
+    padding-left: 1.25rem;
+    margin: 0.25rem 0 0.5rem;
+}
+
+.spf-trace .spf-trace {
+    border-left: 1px solid var(--bp-rule-strong);
+    padding-left: 0.75rem;
+    margin: 0.25rem 0 0.25rem 0.5rem;
+}
+
+.spf-term-match {
+    font-weight: 600;
+}
+
 /* Look-alike (homoglyph) letters */
 mark.lookalike {
     padding: 0;
     color: inherit;
-    background: rgba(var(--bs-danger-rgb), 0.3);
-    border-bottom: 2px solid var(--bs-danger);
-    border-radius: 2px;
+    background: rgba(var(--bp-danger-rgb), 0.3);
+    border-bottom: 1px solid var(--bp-danger);
     cursor: help;
 }
 
@@ -948,7 +1696,7 @@ mark.lookalike {
     grid-template-columns: 12rem 1fr;
     gap: 0 1rem;
     padding: 0.35rem 0;
-    border-top: 1px solid rgba(var(--bs-danger-rgb), 0.3);
+    border-top: 1px solid rgba(var(--bp-danger-rgb), 0.3);
 }
 
 .lookalike-list dd {
@@ -965,30 +1713,155 @@ mark.lookalike {
     }
 }
 
-/* HTML source highlighting */
-:root,
-[data-bs-theme="light"] {
-    --hl-tag: #0550ae;
-    --hl-attr: #8250df;
-    --hl-value: #0a3069;
-    --hl-punct: #6e7781;
-    --hl-comment: #6e7781;
-    --hl-entity: #953800;
-}
-
+/* HTML source highlighting, in colors that read on the panel's blue. */
 [data-bs-theme="dark"] {
-    --hl-tag: #7ee787;
-    --hl-attr: #79c0ff;
-    --hl-value: #a5d6ff;
-    --hl-punct: #8b949e;
-    --hl-comment: #8b949e;
-    --hl-entity: #ffa657;
+    --hl-tag: var(--bp-accent);
+    --hl-attr: var(--bp-info);
+    --hl-value: #ffd88a;
+    --hl-punct: rgba(var(--bp-line-rgb), 0.55);
+    --hl-comment: rgba(var(--bp-line-rgb), 0.5);
+    --hl-entity: #ffa98f;
 }
 
-.hl-tag { color: var(--hl-tag); }
-.hl-attr { color: var(--hl-attr); }
-.hl-value { color: var(--hl-value); }
-.hl-punct { color: var(--hl-punct); }
-.hl-comment { color: var(--hl-comment); font-style: italic; }
-.hl-doctype { color: var(--hl-comment); }
-.hl-entity { color: var(--hl-entity); }
+.hl-tag {
+    color: var(--hl-tag);
+}
+.hl-attr {
+    color: var(--hl-attr);
+}
+.hl-value {
+    color: var(--hl-value);
+}
+.hl-punct {
+    color: var(--hl-punct);
+}
+.hl-comment {
+    color: var(--hl-comment);
+    font-style: italic;
+}
+.hl-doctype {
+    color: var(--hl-comment);
+}
+.hl-entity {
+    color: var(--hl-entity);
+}
+
+/* Three cells of one section (the summary's SPF / DKIM / DMARC, and who sent it), with notes under them. */
+.cell--third {
+    flex: 1 1 0;
+    padding: 1.5rem 1.75rem;
+}
+
+.cell--third:first-child {
+    padding-left: 2.5rem;
+}
+
+.cell--third:last-child {
+    padding-right: 2.5rem;
+}
+
+.cell--third h3:not(.group-heading) {
+    font-size: 1.5rem;
+}
+
+.cells-foot {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 2.5rem 1.75rem;
+    border-top: 1px solid var(--bp-rule);
+}
+
+.cells-foot > .alert {
+    align-self: stretch;
+}
+
+@media (max-width: 991.98px) {
+    .cell--third,
+    .cell--third:first-child,
+    .cell--third:last-child {
+        padding: 1.25rem 2.5rem;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .cell--third,
+    .cell--third:first-child,
+    .cell--third:last-child,
+    .cells-foot {
+        padding-inline: 1rem;
+    }
+}
+
+.cell--third .group-heading {
+    margin-bottom: 0.75rem;
+}
+
+/* A check's findings as short points: an icon for the outcome, or a small label for a plain fact. */
+.auth-points {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.auth-points li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
+}
+
+.auth-points .bi {
+    flex: none;
+}
+
+.auth-point-label {
+    flex: none;
+    min-width: 5.5rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--bs-secondary-color);
+}
+
+/* A line above the cells: the Authentication tab's verdict. */
+.cells-head {
+    padding: 1.25rem 2.5rem;
+    border-bottom: 1px solid var(--bp-rule);
+}
+
+.auth-verdict {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 0.75rem;
+}
+
+@media (max-width: 767.98px) {
+    .cells-head {
+        padding-inline: 1rem;
+    }
+}
+
+/*
+ * Inside table cells: a grid row's negative gutter and a code block's phone-width
+ * bleed are wider than the cell's padding, which made the table scroll sideways.
+ */
+.table .row {
+    margin-right: 0;
+}
+
+.table .bd-code-snippet {
+    margin-inline: 0;
+}
+
+/* An id to quote in an abuse report: kept together on wide screens, broken anywhere when it can't fit. */
+.quote-item {
+    display: inline-block;
+    max-width: 100%;
+    margin-right: 1rem;
+    overflow-wrap: anywhere;
+}

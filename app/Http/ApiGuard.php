@@ -12,7 +12,7 @@ use Janus\Config;
  * - index.php issues a token per page load: an HMAC of the issue time keyed
  *   with a random secret held in the visitor's PHP session. The API accepts it
  *   only from that session, before it expires, and for a limited number of
- *   requests (one per analysed email, plus retries).
+ *   requests (one per analyzed email, plus retries).
  * - The session cookie is HttpOnly + SameSite=Strict, and the token travels in
  *   a custom header, so other sites can't make a browser call the API
  *   (cross-origin requests with custom headers need a CORS preflight, which
@@ -82,7 +82,7 @@ final class ApiGuard
         if (!$result['allowed']) {
             return [429, self::retryMessage($result['retryAfter']), $result['retryAfter']];
         }
-        // Each page's token is good for a few dozen analysed emails.
+        // Each page's token is good for a few dozen analyzed emails.
         $result = $this->limiter->hit("token:{$signature}", $this->config->requestsPerToken, $this->config->tokenTtl);
         if (!$result['allowed']) {
             return [429, 'Too many requests from this page. Reload it to continue.'];

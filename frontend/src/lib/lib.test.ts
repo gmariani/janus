@@ -137,7 +137,7 @@ describe('analyze', () => {
         expect(ses.route.originIp).toBe('54.240.11.162');
     });
 
-    it('recognises Amazon SES and groups its headers', () => {
+    it('recognizes Amazon SES and groups its headers', () => {
         expect(ses.services[0].service.name).toBe('Amazon SES');
         const outgoing = ses.headers.find((h) => h.field.key === 'x-ses-outgoing')!;
         expect(outgoing.service).toBe('Amazon SES');
@@ -157,7 +157,7 @@ describe('analyze', () => {
         expect(messageId.facts.map((f) => f.label)).not.toContain('UTC');
     });
 
-    it('summarises authentication and alignment', () => {
+    it('summarizes authentication and alignment', () => {
         expect(ses.auth.fromDomain).toBe('keymimestate.com');
         expect(ses.auth.spf).toMatchObject({ verdict: 'pass', domain: 'rsend.keymimestate.com', aligned: true });
         expect(ses.auth.dkimVerdict).toMatchObject({ verdict: 'pass', aligned: true });
@@ -283,6 +283,8 @@ describe('who sent it and where to report it', () => {
         expect(service.value).toBe('Amazon SES');
         expect(service.details?.map((d) => d.label)).toEqual(['Kind', 'Customer id', 'Other id']);
         expect(report.actual.some((i) => i.label === 'Sending server')).toBe(false);
+        // The server is named on its own, even behind a known service.
+        expect(report.server).toMatchObject({ ip: '54.240.11.162' });
     });
 
     it('sends turboSMTP abuse to serversmtp.com, quoting the account and message ids', () => {
@@ -332,6 +334,7 @@ describe('who sent it and where to report it', () => {
         expect(report.actual[0]).toMatchObject({ label: 'Genuine?', tone: 'warn', value: 'Unproven: nothing ties it to paypal.com' });
         expect(report.actual[1]).toMatchObject({ label: 'Account', value: 'bob@cheap-host.example' });
         expect(report.actual.find((i) => i.label === 'Sending server')?.value).toBe('198.51.100.9');
+        expect(report.server).toMatchObject({ ip: '198.51.100.9' });
         expect(report.findings[0]).toMatchObject({ tone: 'bad', text: expect.stringContaining('Sent by the account bob@cheap-host.example, but the From address claims service@paypal.com') });
     });
 });
@@ -367,7 +370,7 @@ describe('explaining authentication headers part by part', () => {
         expect(dkim.facts.map((f) => f.label)).toContain('Key location');
     });
 
-    it('breaks down Exchange server names, encoded subjects, and gives every header a labelled row', () => {
+    it('breaks down Exchange server names, encoded subjects, and gives every header a labeled row', () => {
         const a = analyze(
             [
                 'X-MS-TrafficTypeDiagnostic: MW4PR04MB7380:EE_|BN7NAM10FT063:EE_',
@@ -593,7 +596,7 @@ describe('authentication helpers', () => {
         expect(auth.spf).toMatchObject({ verdict: 'unknown', aligned: false, domainMatches: true });
     });
 
-    it('finds the organisational domain', () => {
+    it('finds the organizational domain', () => {
         expect(organizationalDomain('mail.news.example.co.uk')).toBe('example.co.uk');
         expect(organizationalDomain('rsend.keymimestate.com')).toBe('keymimestate.com');
     });

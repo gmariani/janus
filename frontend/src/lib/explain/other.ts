@@ -188,8 +188,8 @@ const msysApi: Explainer = (field) => {
 };
 
 const originatorOrg: Explainer = (field) => ({
-    summary: `Sent from the Microsoft 365 organisation ${field.value.trim()}.`,
-    facts: fact('Organisation', field.value.trim(), { kind: 'domain', hint: "The tenant's default domain. For spam or phishing, this is the Microsoft 365 customer whose account sent it." }),
+    summary: `Sent from the Microsoft 365 organization ${field.value.trim()}.`,
+    facts: fact('Organization', field.value.trim(), { kind: 'domain', hint: "The tenant's default domain. For spam or phishing, this is the Microsoft 365 customer whose account sent it." }),
 });
 
 /** "AS4PR10CA0010.EURPRD10.PROD.OUTLOOK.COM (2603:…) To MA0P287MB3370.INDP287.PROD.OUTLOOK.COM (2603:…)" */
@@ -208,7 +208,7 @@ const flag =
         return { facts: meanings[v] ? [{ label, value: meanings[v], raw: v }] : fact(label, v) };
     };
 
-/** A header that is just an identifier: one labelled row, like every other header. */
+/** A header that is just an identifier: one labeled row, like every other header. */
 const id =
     (label: string, hint?: string): Explainer =>
     (field) => ({ facts: fact(label, field.value.trim().replace(/^<|>$/g, ''), { mono: true, hint }) });
@@ -231,7 +231,7 @@ export const OTHER: Record<string, Explainer> = {
     'x-msys-api': msysApi,
     'x-originatororg': originatorOrg,
     'x-clientproxiedby': clientProxiedBy,
-    'x-ms-exchange-senderadcheck': flag('Sender directory check', { '0': 'not checked', '1': "checked against the organisation's directory" }),
+    'x-ms-exchange-senderadcheck': flag('Sender directory check', { '0': 'not checked', '1': "checked against the organization's directory" }),
     'x-ms-exchange-antispam-relay': flag('Relayed by anti-spam service', { '0': 'no', '1': 'yes' }),
     'x-ms-publictraffictype': flag('Traffic type', { Email: 'ordinary email' }),
     'x-ms-exchange-antispam-messagedata-0': opaqueData,

@@ -1,5 +1,5 @@
 /**
- * Mail services the analyzer recognises, and the traces each one leaves:
+ * Mail services the analyzer recognizes, and the traces each one leaves:
  *
  * - headers:    names of the headers it adds (lower case)
  * - hosts:      host-name suffixes of its servers, as seen in Received headers
@@ -219,7 +219,7 @@ export const SERVICES: Service[] = [
     {
         name: 'Microsoft (Exchange / Outlook)',
         kind: 'Mailbox provider',
-        about: 'Exchange Online (Microsoft 365, Outlook.com), an Exchange server, or the Outlook app. Exchange records its spam verdict, the connecting IP and country, and the organisation (tenant) the mail was for.',
+        about: 'Exchange Online (Microsoft 365, Outlook.com), an Exchange server, or the Outlook app. Exchange records its spam verdict, the connecting IP and country, and the organization (tenant) the mail was for.',
         headers: /^(x-ms-|x-microsoft-|x-forefront-|x-originatororg$|x-originalarrivaltime$|x-clientproxiedby$|x-eopattributedmessage$|x-eoptenantattributedmessage$|x-exchange-|x-mimeole$|thread-index$|thread-topic$|x-auto-response-suppress$|x-mailer-msexchange)/,
         hosts: ['outlook.com', 'office365.com', 'protection.outlook.com', 'outbound.protection.outlook.com', 'hotmail.com', 'microsoft.com'],
         messageIds: ['prod.outlook.com', 'outlook.com', 'hotmail.com'],

@@ -20,6 +20,8 @@ mkdirSync(dist);
 const copy = (path, filter) => cpSync(join(root, path), join(dist, path), { recursive: true, filter });
 for (const file of ['index.php', 'api.php', '.htaccess', '.user.ini', 'composer.json', 'composer.lock']) copy(file);
 copy('build');
+// The site icons index.php links to.
+copy('images');
 // Server code, but not the dev vendor/ (a production one is installed below).
 copy('app', (src) => !relative(join(root, 'app'), src).startsWith('vendor'));
 // storage/ ships empty apart from its access rules; the server fills it at runtime.

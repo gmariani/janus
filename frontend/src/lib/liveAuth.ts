@@ -134,6 +134,8 @@ export function withLive(auth: AuthSummary, live: LiveAuth | null): AuthSummary 
 export interface AuthConflict {
     method: 'SPF' | 'DKIM' | 'DMARC';
     text: string;
+    /** The same as a short point: "SPF: recorded pass, now none". */
+    short: string;
     /** Can't be explained by DNS changing since: the claim doesn't match the message itself, or came from a server we can't vouch for. */
     strong: boolean;
 }
@@ -161,6 +163,7 @@ export function authConflicts(recorded: AuthSummary, live: LiveAuth): AuthConfli
             out.push({
                 method: 'DKIM',
                 text: `${sourceLabel(recorded.dkimVerdict.source)} recorded a valid DKIM signature from ${d}, but this message has no signature from ${d}${others ? ` (only from ${others})` : ''}. Nobody can check that claim.`,
+                short: `DKIM: recorded pass for ${d}, but no signature from ${d} in the message`,
                 strong: true,
             });
         }
@@ -182,6 +185,7 @@ export function authConflicts(recorded: AuthSummary, live: LiveAuth): AuthConfli
                     method === 'DKIM' && current.verdict === 'neutral'
                         ? `${sourceLabel(then.source)} recorded DKIM pass; the signature still verifies, but this copy's body differs from what was signed. Usually the copy was changed after delivery (saved, exported or forwarded).`
                         : `${sourceLabel(then.source)} recorded ${method} pass, but checking now gives ${current.verdict}.${strong ? '' : ' DNS records or keys may have changed since the message was sent.'}`,
+                short: method === 'DKIM' && current.verdict === 'neutral' ? 'DKIM: signature valid, but the body changed after signing' : `${method}: recorded pass, now ${current.verdict}`,
                 strong,
             });
         }

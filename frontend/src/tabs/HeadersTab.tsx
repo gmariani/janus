@@ -3,7 +3,7 @@ import { SpamRules } from '../components/SpamRules';
 import { useMemo, useState } from 'react';
 import { Form } from 'react-bootstrap';
 import { FactList } from '../components/facts';
-import { CodeBlock, HelpButton } from '../components/ui';
+import { CodeBlock, HelpButton, SectionTitle } from '../components/ui';
 import type { Analysis } from '../lib/analyze';
 import type { ExplainedHeader } from '../lib/explain';
 
@@ -32,46 +32,49 @@ export function HeadersTab({ analysis }: { analysis: Analysis }) {
 
     return (
         <>
-            <div className="d-flex flex-wrap gap-3 align-items-center mb-3">
-                <Form.Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-auto" aria-label="Group">
-                    <option value="">All groups ({analysis.headers.length})</option>
-                    {groups.map(([name, count]) => (
-                        <option key={name} value={name}>
-                            {name} ({count})
-                        </option>
-                    ))}
-                    {unrecognized > 0 && <option value="__unrecognized">Not recognised ({unrecognized})</option>}
-                </Form.Select>
-                <Form.Control type="search" placeholder="Search headers…" value={filter} onChange={(e) => setFilter(e.target.value)} className="headers-filter" aria-label="Search headers" />
-                <span className="text-body-secondary small">
-                    {rows.length === analysis.headers.length ? `${rows.length} headers, in message order (top = added last)` : `${rows.length} of ${analysis.headers.length} headers`}
-                </span>
-            </div>
-
-            <div className="table-responsive">
-                <table className="table table-dark table-striped records headers-table">
-                    <thead>
-                        <tr>
-                            <th className="headers-col-name">Header</th>
-                            <th className="headers-col-group">Group</th>
-                            <th>What it says</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {rows.map((h) => (
-                            <HeaderRow key={h.field.index} header={h} onGroup={setGroup} />
+            <SectionTitle>Headers</SectionTitle>
+            <div className="bd-group">
+                <div className="d-flex flex-wrap gap-3 align-items-center mb-3">
+                    <Form.Select value={group} onChange={(e) => setGroup(e.target.value)} className="w-auto" aria-label="Group">
+                        <option value="">All groups ({analysis.headers.length})</option>
+                        {groups.map(([name, count]) => (
+                            <option key={name} value={name}>
+                                {name} ({count})
+                            </option>
                         ))}
-                    </tbody>
-                </table>
+                        {unrecognized > 0 && <option value="__unrecognized">Not recognized ({unrecognized})</option>}
+                    </Form.Select>
+                    <Form.Control type="search" placeholder="Search headers…" value={filter} onChange={(e) => setFilter(e.target.value)} className="headers-filter" aria-label="Search headers" />
+                    <span className="text-body-secondary small">
+                        {rows.length === analysis.headers.length ? `${rows.length} headers, in message order (top = added last)` : `${rows.length} of ${analysis.headers.length} headers`}
+                    </span>
+                </div>
+    
+                <div className="table-responsive">
+                    <table className="table table-dark table-striped records headers-table">
+                        <thead>
+                            <tr>
+                                <th className="headers-col-name">Header</th>
+                                <th className="headers-col-group">Group</th>
+                                <th>What it says</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {rows.map((h) => (
+                                <HeaderRow key={h.field.index} header={h} onGroup={setGroup} />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+                {!rows.length && <p className="text-body-secondary">No headers match.</p>}
             </div>
-            {!rows.length && <p className="text-body-secondary">No headers match.</p>}
         </>
     );
 }
 
 function HeaderRow({ header, onGroup }: { header: ExplainedHeader; onGroup: (group: string) => void }) {
     const { field, info } = header;
-    const description = header.unrecognized ? 'Not a header this page recognises: added by some software along the way.' : info?.description;
+    const description = header.unrecognized ? 'Not a header this page recognizes: added by some software along the way.' : info?.description;
     return (
         <tr>
             <td className="headers-col-name">

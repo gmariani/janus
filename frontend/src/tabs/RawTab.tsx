@@ -18,7 +18,7 @@ export function RawTab({ analysis }: { analysis: Analysis }) {
             </div>
             {message.hasBody && (
                 <>
-                    <SectionTitle className="mt-5">Body</SectionTitle>
+                    <SectionTitle>Body</SectionTitle>
                     <div className="bd-group row">
                         <CodeBlock copy>{message.body.length > 200_000 ? `${message.body.slice(0, 200_000)}\n… (${message.body.length - 200_000} more characters)` : message.body}</CodeBlock>
                     </div>

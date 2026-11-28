@@ -36,6 +36,8 @@ export interface SenderReport {
     claimed: Identity[];
     actual: Identity[];
     findings: { text: string; tone: Tone }[];
+    /** The server that really handed the message over, by name and address, and why that one. */
+    server: { name: string | null; ip: string | null; hint: string } | null;
     /** The hop where the recipient's provider took over; its sender is the last outside server. */
     handoff: Hop | null;
     targets: ReportTarget[];
@@ -76,7 +78,7 @@ function loggedInAccounts(analysis: Analysis): Identity[] {
 }
 
 /**
- * A service's account and campaign ids, labelled as on the Headers tab (Job id, Campaign id…).
+ * A service's account and campaign ids, labeled as on the Headers tab (Job id, Campaign id…).
  * Identifiers are the monospace facts; opaque headers fall back to their name.
  */
 function accountIds(analysis: Analysis, keys: string[]): { label: string; value: string }[] {
@@ -135,7 +137,7 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
         actual.push({ label: 'Sent through', value: s.name, details: [{ label: 'Kind', value: s.kind }, ...accountIds(analysis, s.account ?? [])].slice(0, 4) });
     }
     const tenant = h('x-originatororg')?.value.trim();
-    if (tenant) actual.push({ label: 'Microsoft 365 organisation', value: tenant, kind: 'domain', hint: 'The Microsoft 365 customer (tenant) whose account sent it.' });
+    if (tenant) actual.push({ label: 'Microsoft 365 organization', value: tenant, kind: 'domain', hint: 'The Microsoft 365 customer (tenant) whose account sent it.' });
 
     // No known service: the server and whoever owns its network is what to block or report.
     const original = originalSender(analysis);
@@ -159,6 +161,17 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
             details: net?.organization || net?.name ? [{ label: 'Network owner', value: (net.organization ?? net.name) as string }] : [],
         });
     }
+
+    // The server itself, whether or not a known service ran it.
+    const server: SenderReport['server'] = original
+        ? { name: original.domain, ip: original.ip, hint: 'The message passed through another gateway before Microsoft 365; Microsoft recorded the server that really sent it (Enhanced Filtering).' }
+        : handoff?.from
+          ? {
+                name: handoff.from.rdns ?? handoff.from.name,
+                ip: handoff.from.ip,
+                hint: "The last server before the recipient's provider took over, as recorded by that provider: the part of the route that can't be made up.",
+            }
+          : null;
 
     // ------------------------------------------------------------ Findings
     const findings: SenderReport['findings'] = [];
@@ -267,5 +280,5 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
         source: 'general',
     });
 
-    return { claimed, actual, findings, handoff, targets };
+    return { claimed, actual, findings, server, handoff, targets };
 }

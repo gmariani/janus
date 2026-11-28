@@ -89,7 +89,7 @@ final class AuthChecksTest extends TestCase
         self::assertTrue($result['found']);
         self::assertTrue($result['inherited'], 'falls back to the organisational domain');
         self::assertTrue($result['valid']);
-        self::assertCount(3, $result['warnings']); // p=none, pct=50, vendor.test not authorised
+        self::assertCount(3, $result['warnings']); // p=none, pct=50, vendor.test not authorized
         self::assertSame([true, false], array_column($result['reports'], 'authorized'));
         self::assertContains('example.com._report._dmarc.vendor.test|TXT', $dns->asked);
     }

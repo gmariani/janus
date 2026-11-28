@@ -43,10 +43,10 @@ const RESULTS: Record<string, Record<string, string>> = {
         none: 'no ARC headers',
     },
     'dkim-atps': {
-        pass: 'the From domain has authorised this third-party signer',
-        fail: 'the third-party signer is not authorised by the From domain',
+        pass: 'the From domain has authorized this third-party signer',
+        fail: 'the third-party signer is not authorized by the From domain',
         neutral: "not applicable: usually because the signer is the From domain itself",
-        none: 'no third-party authorisation was published',
+        none: 'no third-party authorization was published',
     },
     compauth: {
         pass: "Microsoft's composite authentication passed",
@@ -148,7 +148,7 @@ const PROP_KIND: Record<string, Fact['kind']> = { 'header.from': 'domain', 'head
 const COMPAUTH_REASONS: Record<string, string> = {
     '000': 'Failed DMARC, and the domain asks for quarantine or reject',
     '001': 'Failed implicit authentication: no authentication records, or only weak ones',
-    '002': 'The organisation blocks this sender/domain pair from sending spoofed mail',
+    '002': 'The organization blocks this sender/domain pair from sending spoofed mail',
     '010': 'Failed DMARC, from one of your own accepted domains',
     '100': 'SPF or DKIM passed, aligned with the From domain',
     '101': 'DKIM-signed by the From domain',
@@ -159,13 +159,13 @@ const COMPAUTH_REASONS: Record<string, string> = {
     '109': 'No DMARC record, but it would have passed',
     '111': 'DMARC errored, but SPF or DKIM is aligned with the From domain',
     '112': 'A DNS timeout prevented fetching the DMARC record',
-    '115': 'Sent from a Microsoft 365 organisation that owns the From domain',
+    '115': 'Sent from a Microsoft 365 organization that owns the From domain',
     '116': "The From domain's MX matches the sending IP's reverse DNS",
     '130': 'A trusted ARC sealer overrode the DMARC failure',
     '201': "The From domain's PTR matches the sending IP's subnet",
     '202': "The From domain matches the sending IP's reverse DNS domain",
     '501': 'DMARC not enforced: a valid bounce for an established conversation',
-    '502': 'DMARC not enforced: a valid bounce for a message this organisation sent',
+    '502': 'DMARC not enforced: a valid bounce for a message this organization sent',
     '601': 'Spoofs one of your own accepted domains',
     '905': 'DMARC not enforced because of complex routing (e.g. through on-premises Exchange)',
 };
@@ -173,7 +173,7 @@ const COMPAUTH_REASONS: Record<string, string> = {
 function compauthReason(code: string): string | undefined {
     const c = code.trim();
     if (COMPAUTH_REASONS[c]) return COMPAUTH_REASONS[c];
-    if (/^70[1-4]$/.test(c)) return 'DMARC not enforced: this organisation has a history of legitimate mail from this sender';
+    if (/^70[1-4]$/.test(c)) return 'DMARC not enforced: this organization has a history of legitimate mail from this sender';
     if (/^1\d\d$/.test(c) || /^7\d\d$/.test(c)) return 'Passed authentication';
     if (/^2\d\d$/.test(c)) return 'Soft-passed implicit authentication';
     if (/^3\d\d$/.test(c)) return 'Not checked';

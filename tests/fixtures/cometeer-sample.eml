@@ -1,0 +1,1446 @@
+Delivered-To: gmariani405@gmail.com
+Received: by 2002:a17:523:60c:b0:699:3975:6e6b with SMTP id pe12csp9702899pvb;
+        Fri, 27 Nov 2026 18:30:26 -0800 (PST)
+X-Received: by 2002:a05:6214:4a02:b0:921:38fb:3be7 with SMTP id 6a1803df08f44-92138fb3e07mr576903436d6.2.1795833026055;
+        Fri, 27 Nov 2026 18:30:26 -0800 (PST)
+ARC-Seal: i=1; a=rsa-sha256; t=1795833026; cv=none;
+        d=google.com; s=arc-20260327;
+        b=D44O5ks9zaac2Su9Pig2OR3rtMWBE2tkquhMXlQ5SPic0plCg+5xtVIQxAmmUSFCNS
+         EKc9d9d0Mq6zDdlLJ98ml2lQFEFc/NpuP9Tf1K4LF6QDAXHB2c7d7Du4BhVPpyEajZgK
+         SYakTbsvMCT0I26w32/9BnwDOVKACu/Mmm71S/2ib5+yiMrS27xszqpmy7ap2wXoMdWa
+         i1HeQpIfKcmUVqwAIoO/xWv3BivF78VM+XvOvHL+6eYohyXOsdHztMaHWkHq15oxvc7J
+         dLIjbaC1sYJDnIlVv6E7sMjnjajWcWDYsCEwUMaxOk5e0fUw3WyEpxm+HvoNTGEHi+8t
+         VhAA==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=google.com; s=arc-20260327;
+        h=to:list-unsubscribe-post:list-unsubscribe:feedback-id:subject
+         :message-id:mime-version:from:date:dkim-signature:dkim-signature;
+        bh=krBY8MWImFx1PEajZDsI/e0z96ZRzIX0HyNYXPRMc/k=;
+        fh=qrE84tr8sksJWtvOG9kPsBLvFCx1ecOrjkWj0LXtwqo=;
+        b=jmrMuh/8kADWWbsXfRi5oG/2gCovGZPGw/Og/r6vqqmxWxNylTYkMu8p92XrsJVKPj
+         brJL98RU81EEa1jD24GSUtT4ohP9CMhkAMAFrGoFMA59rKUyj22EMd18MvJhz/klvXTa
+         2AwNRJHgCWpEz9yt+bZ6Kb6UxDFJhjIp34oy1CYI6GQKPBZPu7Kup64JE/Z9TSB7kOuY
+         2YkIv/NcgbK9MCowCmOrl7/roezQC5/fL9gZ93uLiCcGIStMyYMIR5jIdW9DFgFMYCkI
+         Kxdbg5cMz+4jesmoeceoJhbqXY4EZUm6uCnfEWar2ERUCv07U+AALJHzcTqpJANzM5Xj
+         gaiQ==;
+        dara=google.com
+ARC-Authentication-Results: i=1; mx.google.com;
+       dkim=pass header.i=@cometeer.com header.s=kl2 header.b=kaJYAWnM;
+       dkim=pass header.i=@sendgrid.info header.s=smtpapi header.b="RgmrP9O/";
+       spf=pass (google.com: domain of bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com designates 167.89.80.92 as permitted sender) smtp.mailfrom="bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com";
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=cometeer.com
+Return-Path: <bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com>
+Received: from o1290.shared.klaviyomail.com (o1290.shared.klaviyomail.com. [167.89.80.92])
+        by mx.google.com with ESMTPS id 6a1803df08f44-9218da91f22si74961066d6.180.2026.11.27.18.30.25
+        for <gmariani405@gmail.com>
+        (version=TLS1_3 cipher=TLS_AES_128_GCM_SHA256 bits=128/128);
+        Fri, 27 Nov 2026 18:30:26 -0800 (PST)
+Received-SPF: pass (google.com: domain of bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com designates 167.89.80.92 as permitted sender) client-ip=167.89.80.92;
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@cometeer.com header.s=kl2 header.b=kaJYAWnM;
+       dkim=pass header.i=@sendgrid.info header.s=smtpapi header.b="RgmrP9O/";
+       spf=pass (google.com: domain of bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com designates 167.89.80.92 as permitted sender) smtp.mailfrom="bounces+9364295-0310-gmariani405=gmail.com@send.cometeer.com";
+       dmarc=pass (p=NONE sp=NONE dis=NONE) header.from=cometeer.com
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=cometeer.com;
+	h=content-type:date:from:mime-version:subject:feedback-id:
+	list-unsubscribe:list-unsubscribe-post:to:cc:content-type:date:feedback-id:from:
+	subject:to;
+	s=kl2; t=1795833025;
+	bh=krBY8MWImFx1PEajZDsI/e0z96ZRzIX0HyNYXPRMc/k=;
+	b=kaJYAWnMQ9De3bj9PO6CtMazulT7UI7c4X8hzxDH5llj19jmwpELo/fUb7LV/+nyXiuC
+	xPoVA7F6xzu5hY76zgFOCkJd38TRt34twqjByg9eH63ZSScVsdHDaEB9PdEMaqVBy+2pEd
+	i8PWJY6ZQk+1dw7QgHhQ9KxqcKZyJcWspYwD6ozTuoYKHamq/+CrYeZ247IHyN2KBG38P/
+	uFgAM/LlUlEQ+FEH69YBKBxqRqEXi7fugMWrp8cbOOhDqJ+zeZuLdzCGnZbTU1g8d7so+4
+	nLhmf2z5jv5UtMEGXnlo3rkb2ZAMVgI8uXXkUZem4zWbFGvUKBIrxek4PoNHutcw==
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=sendgrid.info;
+	h=content-type:date:from:mime-version:subject:feedback-id:
+	list-unsubscribe:list-unsubscribe-post:to:cc:content-type:date:feedback-id:from:
+	subject:to;
+	s=smtpapi; t=1795833025;
+	bh=krBY8MWImFx1PEajZDsI/e0z96ZRzIX0HyNYXPRMc/k=;
+	b=RgmrP9O/OevkC8yxU+6XdrJojR2lgRVNcWTzIhmu9GOGD2LAjWlsGMyb1Xnhg4l6j8tC
+	xbVo5fnTMPTxrBlUA9/xzkDyhOqEmAfEUW5DO9dhBbUgnQg5sQGiStgehcNzsoR/siYPfY
+	Ej+x/qrL0HduuxPhMSZeyeLUrx34yI/EY=
+Received: by recvd-56889dff74-4wqxf with SMTP id recvd-56889dff74-4wqxf-1-6B0A3CC1-57
+	2026-11-28 02:30:25.327318897 +0000 UTC m=+1476731.298410362
+Received: from OTM2NDI5NQ (unknown)
+	by geopod-ismtpd-52 (SG) with HTTP
+	id CHoENH0SQrmDDYJhcElHDw
+	Sat, 28 Nov 2026 02:30:25.315 +0000 (UTC)
+Content-Type: multipart/alternative; boundary=02f94afa28cbda46b46129f6c00a9195a8ea62ce8dacbacadc59b2681dd3
+Date: Sat, 28 Nov 2026 02:30:25 +0000 (UTC)
+From: Cometeer <support@cometeer.com>
+Mime-Version: 1.0
+Message-ID: <CHoENH0SQrmDDYJhcElHDw@geopod-ismtpd-52>
+Subject: A shipment from Cometeer is on the way
+Feedback-ID: VuGKa2:HUMGJc:21977936970:kl
+List-Unsubscribe:
+ <https://manage.kmail-lists.com/subscriptions/unsubscribe?a=HUMGJc&c=01M85YM8ESJY7GZWYG9KXVQH5E&k=e47c0dd6ccc810498465fbddfa83c69d&st=gAAAAABrCjzAS4d_AwfqWYdLJ2ZJ-JFGJ27KT6xB6h2cydPaJsjrTGYweoob9TFbk5hF7KtGkQg0agGM7f7JmOIhsYDgharlWyQpo8yDwlw_T81dLxwb4wc%3D&m=VuGKa2&r=01M8FZTM3C50R9XMX3GV8SMXGQ&e=7DidBGshpZv>
+List-Unsubscribe-Post: List-Unsubscribe=One-Click
+X-Kmail-Account: HUMGJc
+X-Kmail-Flow: V2Wdeb
+X-Kmail-Message: VuGKa2
+X-Kmail-Ops: 01M85YM8ESJY7GZWYG9KXVQH5E
+X-Report-Abuse: Please report any spam or abuse to: abuse@klaviyo.com
+X-SG-EID: 
+ =?us-ascii?Q?u001=2E9p1wY9YgaPwxy3oY5NL8z3tYL6krLwuOr1yT4GCxGPcQQuDeSOGi7CJ5I?=
+ =?us-ascii?Q?1iJ3sDiscW0M5cautfWCfyYRdvAtpK=2FGLDAGTGp?=
+ =?us-ascii?Q?F5ODM7WltUu2Lk2utcAvNFFkhMHn5=2F+mIrxBwFB?=
+ =?us-ascii?Q?a3EOSYLdQSeTvbOa7xZpn0+0URLKDChyFO3iBJg?=
+ =?us-ascii?Q?DlqhgIjUUQh1TCI+KBTMnQ5qATD8RjEbw5NQ2xk?=
+ =?us-ascii?Q?fMuZsvDk0jGVeq1n=2FkfSO8=3D?=
+X-SG-ID: 
+ =?us-ascii?Q?u001=2ESdBcvi+Evd=2FbQef8eZF3BoMNuFmcP5rq+Py=2FzrrMdK6QuthCfWhsA2OXF?=
+ =?us-ascii?Q?d2ogPaluj4lJakRjM6cwlqW1Dp1evWEbll2SZTi?=
+ =?us-ascii?Q?Oi0iRG+d9lbE7x1o+uE0ppnHi=2FvQJK68DlauG82?=
+ =?us-ascii?Q?56jJ1y0sjJMMHtyB30=2F0Zbh9gDvYkapgrhfoUb3?=
+ =?us-ascii?Q?qtikAT82OJ8gxKDLt82B8SQvlBYi=2FC5Pe2Q7dWz?=
+ =?us-ascii?Q?NtzqIPqDhzEkwmBZrn4UuTeo3voKxqzDgSCc2TT?=
+ =?us-ascii?Q?=2FCjmMm5uTQhdtT0a98Je3ZeQkSvwR0QsM8j4Fd5?=
+ =?us-ascii?Q?TWV9zn7LIhna5DGNHDzqsOJVlCr8+zWE47xcFW2?=
+ =?us-ascii?Q?CIfrKzdnHniQrJhvU6IevsAGnM58fzR79yIeOct?=
+ =?us-ascii?Q?N5KJeUXIMztSDL9?=
+To: Gabriel Mariani <gmariani405@gmail.com>
+X-Entity-ID: u001.w7fbMlCwWHw/plIB9eMiTw==
+
+--02f94afa28cbda46b46129f6c00a9195a8ea62ce8dacbacadc59b2681dd3
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/plain; charset=utf-8
+Mime-Version: 1.0
+
+Details on the uniquely delicious brews coming your way! =E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=
+=80=8C=C2=A0=E2=80=8C=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=
+=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=
+=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=
+=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=
+=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=C2=A0=E2=80=8C=
+=C2=A0
+
+[Cometeer](https://cometeer.com/)
+
+[Order 2083334](https://account.cometeer.com/account/orders)
+
+Your coffee is on the way!
+
+Keep an eye on your tracking details so you know when to expect your order.=
+ Please remember to transfer the capsules to your freezer as soon as possib=
+le to preserve freshness.
+
+We can=E2=80=99t wait to hear what you think!
+
+=E2=80=93 Team Cometeer
+
+[TRACK ORDER](https://account.cometeer.com/account/orders)
+
+=C2=A0
+
+EXPLORE THE COFFEES
+IN YOUR NEXT BOX
+
+The 2026 Advent Calendar
+
+The most delicious and innovative coffees of the season, curated by our cof=
+fee experts to delight and surprise.
+
+Image of  The 2026 Advent Calendar
+
+ROAST
+
+ORIGIN
+
+PROCESSING
+METHOD
+
+FLAVOR PROFILE
+
+SHIPPING ADDRESS
+
+[Gabriel Mariani
+4 Coventry Close
+Camp Hill,
+United States](#)
+
+[REFER A FRIEND](https://cometeer.com/pages/rewards)
+
+[OUR ROASTERS](https://cometeer.com/our-roasters)
+
+[instagram]
+
+[INSTAGRAM](https://www.instagram.com/cometeer/)
+
+[GIFT COMETEER](https://cometeer.com/new-gift)
+
+[STORE LOCATOR](https://cometeer.com/store-locator)
+
+[instagram]
+
+[FACEBOOK](https://www.facebook.com/cometeer)
+
+[You received this email because you=E2=80=99ve indicated interest in Comet=
+eer. If you no longer wish to receive these emails, please unsubscribe here=
+.](https://manage.kmail-lists.com/subscriptions/unsubscribe?a=3DHUMGJc&c=3D=
+01M85YM8ESJY7GZWYG9KXVQH5E&k=3De47c0dd6ccc810498465fbddfa83c69d&st=3DgAAAAA=
+BrCjzAS4d_AwfqWYdLJ2ZJ-JFGJ27KT6xB6h2cydPaJsjrTGYweoob9TFbk5hF7KtGkQg0agGM7=
+f7JmOIhsYDgharlWyQpo8yDwlw_T81dLxwb4wc%3D&m=3DVuGKa2&r=3D01M8FZTM3C50R9XMX3=
+GV8SMXGQ&e=3D7DidBGshpZv)
+
+[Cometeer =C2=B7 21 Great Republic Dr =C2=B7 Gloucester MA 01930 =C2=B7 USA=
+](https://cometeer.com/pages/cometeer-coffee-5)
+--02f94afa28cbda46b46129f6c00a9195a8ea62ce8dacbacadc59b2681dd3
+Content-Transfer-Encoding: quoted-printable
+Content-Type: text/html; charset=utf-8
+Mime-Version: 1.0
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.=
+w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd"><html lang=3D"en" style=3D"-m=
+oz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing=
+:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none" xml:lan=
+g=3D"en" xmlns=3D"http://www.w3.org/1999/xhtml" xmlns:o=3D"urn:schemas-micr=
+osoft-com:office:office" xmlns:v=3D"urn:schemas-microsoft-com:vml"><head st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+">
+<meta content=3D"width=3Ddevice-width, initial-scale=3D1, maximum-scale=3D1=
+" name=3D"viewport" style=3D"-moz-text-size-adjust:none; -ms-text-size-adju=
+st:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none;=
+ text-size-adjust:none">
+<meta content=3D"IE=3DEdge" http-equiv=3D"X-UA-Compatible" style=3D"-moz-te=
+xt-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:anti=
+aliased; -webkit-text-size-adjust:none; text-size-adjust:none">
+<meta name=3D"x-apple-disable-message-reformatting" style=3D"-moz-text-size=
+-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased=
+; -webkit-text-size-adjust:none; text-size-adjust:none">
+<title style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -web=
+kit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-ad=
+just:none">
+      Cometeer
+    </title>
+<!--[if gte mso 9]><xml>
+    <o:OfficeDocumentSettings>
+    <o:AllowPNG/>
+    <o:PixelsPerInch>96</o:PixelsPerInch>
+    </o:OfficeDocumentSettings>
+</xml><![endif]-->
+<!--[if mso]><style type=3D"text/css">body, table, td, h2, h3, h4, p, a{fon=
+t-family: Arial, sans-serif !important;}</style><![endif]-->
+<style style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -web=
+kit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-ad=
+just:none">div[style*=3D"margin: 16px 0"] {margin:0 !important}
+.button-td:hover {transition:0.3s !important;background-color:#f3f5e8 !impo=
+rtant;mso-border-alt:#181818 !important;color:#181818 !important;box-shadow=
+:none !important;text-decoration:none !important;border:2px solid #181818 !=
+important}
+.btn:hover {transition:0.3s !important;background-color:#f3f5e8 !important;=
+mso-border-alt:#181818 !important;color:#181818 !important;box-shadow:none =
+!important;text-decoration:none !important;border:2px solid #181818 !import=
+ant}
+.btn:hover span {color:#181818 !important}
+.btn2:hover {transition:0.3s !important;background-color:#F5D577 !important=
+;mso-border-alt:#181818 !important;color:#181818 !important;box-shadow:none=
+ !important;text-decoration:none !important;border:2px solid #181818 !impor=
+tant}
+.btn2:hover span {color:#181818 !important}</style><style>@import url(https=
+://use.typekit.net/sqv0sbu.css);
+@font-face {
+    font-family: "Bau-Regular";
+    src: url(https://s3.amazonaws.com/static-assets.cometeer.com/fonts/BauT=
+F-Medium.ttf) format("ttf");
+    font-weight: 400;
+    font-style: normal
+    }
+@font-face {
+    font-family: "Bau-Medium";
+    src: url(https://s3.amazonaws.com/static-assets.cometeer.com/fonts/BauT=
+F-Medium.woff) format("woff");
+    font-weight: 600;
+    font-style: normal
+    }
+@font-face {
+    font-family: "AgipoBoldCond";
+    src: url(https://s3.amazonaws.com/static-assets.cometeer.com/fonts/agip=
+o_bold_condensed.ttf) format("ttf");
+    font-weight: 400;
+    font-style: normal
+    }
+@media screen and (max-width: 600px) {
+    .h1 h1 {
+        font-size: 38px !important;
+        line-height: 100% !important
+        }
+    .h2 h2 {
+        font-size: 16px !important;
+        line-height: 24px !important
+        }
+    .h2-28 h2 {
+        font-size: 28px !important;
+        line-height: 120% !important
+        }
+    .p16 p {
+        font-size: 16px !important;
+        line-height: 24px !important
+        }
+    .h3-12 h3 {
+        font-size: 12px !important;
+        line-height: 12px !important
+        }
+    .cntr {
+        float: none !important
+        }
+    .txt-cntr {
+        text-align: center !important
+        }
+    .plr0 {
+        padding-left: 0 !important;
+        padding-right: 0 !important
+        }
+    .pt20 {
+        padding-top: 20px !important
+        }
+    .pt25 {
+        padding-top: 30px !important
+        }
+    .m120 {
+        display: block !important;
+        max-height: none !important;
+        max-width: none !important;
+        line-height: 28px !important;
+        width: 120px !important;
+        height: auto !important
+        }
+    .col-3 {
+        max-width: 300px !important;
+        display: inline-block;
+        vertical-align: top
+        }
+    .p24 {
+        padding-left: 24px !important;
+        padding-right: 24px !important
+        }
+    .m-of {
+        display: none !important
+        }
+    .col-2 {
+        max-width: 300px !important;
+        display: inline-block;
+        vertical-align: top
+        }
+    .m250 {
+        max-width: 250px !important
+        }
+    .per20 {
+        width: 20% !important
+        }
+    .per40 {
+        width: 40% !important
+        }
+    .per60 {
+        width: 60% !important
+        }
+    .ftr p {
+        font-size: 8px !important
+        }
+    .ftr p a {
+        font-size: 8px !important
+        }
+    .btn {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        width: 300px !important
+        }
+    .btn2 {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+        width: 300px !important
+        }
+    }</style></head>
+<body style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webk=
+it-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adj=
+ust:none; font-family:&quot;BauTF-Regular&quot;, Arial, sans-serif; font-st=
+yle:normal; font-weight:400; height:100%; margin:0 auto; padding:0; width:1=
+00%">
+<table bgcolor=3D"#ffffff" border=3D"0" cellpadding=3D"0" cellspacing=3D"0"=
+ role=3D"presentation" style=3D"-moz-text-size-adjust:none; -ms-text-size-a=
+djust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:no=
+ne; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-c=
+ollapse:collapse" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse" valign=3D"top"> <!--start wrapper-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:600px; width:100%" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse" valign=3D"top">
+<div style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webki=
+t-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adju=
+st:none; display:none; overflow:hidden; float:none; width:0; max-height:0; =
+max-width:0; line-height:0; visibility:hidden">
+                  Details on the uniquely delicious brews coming your way!=20
+                 =E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbs=
+p;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C=E2=80=8C&nbsp;=E2=
+=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=
+=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=
+=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=
+=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;=E2=
+=80=8C&nbsp;=E2=80=8C&nbsp;=E2=80=8C&nbsp;
+                </div>
+<!--start header and hero-->
+<table bgcolor=3D"#F3F5E8" border=3D"0" cellpadding=3D"0" cellspacing=3D"0"=
+ style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fo=
+nt-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:n=
+one; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-=
+width:600px; width:100%; background-color:#F3F5E8" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse" valign=3D"top"> <a style=3D"-moz-text-size-adjust:none; -ms=
+-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-si=
+ze-adjust:none; text-size-adjust:none; outline:none; text-decoration:none" =
+target=3D"_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S=
+2DBHZE_0">
+<img alt=3D"Cometeer" role=3D"img" src=3D"https://d3k81ch9hvuctc.cloudfront=
+.net/company/HUMGJc/images/395330d8-8546-4000-9839-1a9e44c158a3.png" style=
+=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smo=
+othing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none; -=
+ms-interpolation-mode:bicubic; outline:none; text-decoration:none; display:=
+block; width:100%; max-width:600px; height:auto; line-height:40px; color:#f=
+7ffff; font-family:&quot;AgipoBoldCond&quot;, Arial, sans-serif; font-weigh=
+t:600; font-style:normal; font-size:30px; mso-line-height-rule:exactly; let=
+ter-spacing:-0.3px; background-color:#F3F5E8" width=3D"100%"></a>
+</td>
+</tr>
+</tbody></table>
+<!--end header-->
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" style=3D"-moz-text-=
+size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antiali=
+ased; -webkit-text-size-adjust:none; text-size-adjust:none; mso-table-lspac=
+e:0; mso-table-rspace:0; border-collapse:collapse; max-width:600px; width:1=
+00%; background-color:#F3F5E8" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 31px 30px 31px" valign=3D"top"> <!--[if (gte mso =
+9)|(IE)]>
+      			<table width=3D"524" align=3D"center" style=3D"width:524px;">
+        <tr><td align=3D"center" valign=3D"top">
+          <![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:524px; width:100%; background-color:#F3F5E8" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:30px 0 0 0" valign=3D"top">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:28px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:2px">
+<a style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; outline:none; text-decoration:none; color:#181818; font-family:&quot=
+;Bau-Medium&quot;, Arial, sans-serif; font-weight:400; font-style:normal; f=
+ont-size:12px; mso-line-height-rule:exactly; letter-spacing:2px; text-trans=
+form:uppercase" target=3D"_blank" href=3D"https://email.cometeer.com/u/01M8=
+FZTMCCZB11PJ0J3S2DBHZE_1">Order 2083334</a>
+</h3>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" class=3D"h1" style=3D"-moz-text-size-adjust:none; -ms-=
+text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-siz=
+e-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:=
+0; border-collapse:collapse; padding:30px 0 0 0" valign=3D"top">
+<h1 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:110%; color:#181818; font-family:&=
+quot;AgipoBoldCond&quot;, Arial, sans-serif; font-weight:1000; font-style:n=
+ormal; font-size:50px; mso-line-height-rule:exactly; letter-spacing:-1px">
+                              Your coffee is on the way!
+                            </h1>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" class=3D"p17" style=3D"-moz-text-size-adjust:none; -ms=
+-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-si=
+ze-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace=
+:0; border-collapse:collapse; padding:20px 0 0 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:28px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:20px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                              Keep an eye on your tracking details so you k=
+now when to expect your order. Please remember to transfer the capsules to =
+your freezer as soon as possible to preserve freshness.<br style=3D"-moz-te=
+xt-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:anti=
+aliased; -webkit-text-size-adjust:none; text-size-adjust:none"><br style=3D=
+"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smooth=
+ing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none">We c=
+an=E2=80=99t wait to hear what you think!<br style=3D"-moz-text-size-adjust=
+:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webk=
+it-text-size-adjust:none; text-size-adjust:none"><br style=3D"-moz-text-siz=
+e-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiase=
+d; -webkit-text-size-adjust:none; text-size-adjust:none">=E2=80=93 Team Com=
+eteer
+                            </p>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:30px 0 30px 0" valign=3D"top">
+<table border=3D"0" cellpadding=3D"0" cellspacing=3D"0" role=3D"presentatio=
+n" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; li=
+ne-height:100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" class=3D"ofc-365-bdr" style=3D"-moz-text-size-adjust:n=
+one; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit=
+-text-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-tabl=
+e-rspace:0; border-collapse:collapse" valign=3D"middle">
+<div style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webki=
+t-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adju=
+st:none; text-align:center; vertical-align:top">
+<!--[if mso]>
+										<v:roundrect xmlns:v=3D"urn:schemas-microsoft-com:vml" xmlns:w=3D=
+"urn:schemas-microsoft-com:office:word" href=3D"https://account.cometeer.co=
+m/account/orders" style=3D"height:41px;v-text-anchor:middle;width:300px;" a=
+rcsize=3D"0px" color=3D"#F3F5E8" strokecolor=3D"#181818" fillcolor=3D"#1818=
+18" width=3D"300"><w:anchorlock/>
+
+											<center style=3D"color:#F3F5E8;font-family: Arial, sans-serif; f=
+ont-size:15px; font-weight:400; width:300px;height:41px;"><span style=3D"co=
+lor:#F3F5E8;">TRACK ORDER</span></center></v:roundrect><![endif]-->
+<a class=3D"btn button-bdr" style=3D"-moz-text-size-adjust:none; -ms-text-s=
+ize-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adju=
+st:none; text-size-adjust:none; outline:none; text-decoration:none; transit=
+ion:all 100ms ease-in; display:inline-block; mso-hide:all; background-color=
+:#181818; color:#F3F5E8; border:2px solid #181818; font-family:&quot;Bau-Me=
+dium&quot;, Arial, sans-serif; font-weight:600; font-style:normal; font-siz=
+e:15px; mso-line-height-rule:exactly; letter-spacing:2px; padding:14px 50px=
+; text-transform:uppercase; line-height:12px; border-radius:0; width:300px"=
+ target=3D"_blank" href=3D"https://email.cometeer.com/u/01M8FZTMCCZB11PJ0J3=
+S2DBHZE_2">TRACK ORDER</a>
+</div>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+          			</td></tr></table>
+      					<![endif]-->
+</td>
+</tr>
+</tbody></table>
+<table bgcolor=3D"#f3f5e8" border=3D"0" cellpadding=3D"0" cellspacing=3D"0"=
+ style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fo=
+nt-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:n=
+one; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-=
+width:600px; width:100%; background-color:#f3f5e8" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 0 40px" valign=3D"top"> <!--[if (gte mso 9)|=
+(IE)]>
+								   <table width=3D"520" align=3D"center" style=3D"width:520px;">
+									<tr>
+										<td align=3D"center" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-top:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse" valign=3D"top">
+                            &nbsp;
+                          </td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td>
+										</tr>
+									</table>
+									<![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 30px 40px" valign=3D"top"> <!--[if (gte mso =
+9)|(IE)]>
+      			<table width=3D"520" align=3D"center" style=3D"width:520px;">
+        <tr><td align=3D"center" valign=3D"top">
+          <![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:524px; width:100%; background-color:#F3F5E8" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" class=3D"h2" style=3D"-moz-text-size-adjust:none; -ms-=
+text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-siz=
+e-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:=
+0; border-collapse:collapse; padding:40px 0 0 0" valign=3D"top">
+<h2 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:28px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:700; font-style:norma=
+l; font-size:18px; mso-line-height-rule:exactly; letter-spacing:2px">
+                              EXPLORE THE COFFEES<br style=3D"-moz-text-siz=
+e-adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiase=
+d; -webkit-text-size-adjust:none; text-size-adjust:none">
+                              IN YOUR NEXT BOX
+                            </h2>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr></table><![endif]-->
+</td>
+</tr>
+                 =20
+                  =20
+									<!---START ITEM -->
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:40px 40px 0 40px" valign=3D"top">
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-bottom:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 0 20px 0" valign=3D"top"> <!--[if (gte mso 9)|(IE=
+)]>
+								   <table width=3D"520" align=3D"center" style=3D"width:520px;">
+									  <tr><td align=3D"left" valign=3D"top" width=3D"320" style=3D"wid=
+th:320px;">
+										<![endif]-->
+<table align=3D"left" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" clas=
+s=3D"cntr" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-collapse:coll=
+apse; max-width:320px" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"txt-cntr plr0" style=3D"-moz-text-size-adjust:n=
+one; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit=
+-text-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-tabl=
+e-rspace:0; border-collapse:collapse; padding:0 30px 10px 0" valign=3D"top"=
+>
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:12px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:600; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:1px; text-t=
+ransform:uppercase">
+                                   =20
+                                  </h3>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"txt-cntr plr0 h2-28" style=3D"-moz-text-size-ad=
+just:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -=
+webkit-text-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; ms=
+o-table-rspace:0; border-collapse:collapse; padding:0 30px 0 0" valign=3D"t=
+op">
+<h2 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:100%; color:#181818; font-family:&=
+quot;AgipoBoldCond&quot;, Arial, sans-serif; font-weight:1000; font-style:n=
+ormal; font-size:38px; mso-line-height-rule:exactly; letter-spacing:-1px">
+                                    The 2026 Advent Calendar
+                                  </h2>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"txt-cntr plr0" style=3D"-moz-text-size-adjust:n=
+one; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit=
+-text-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-tabl=
+e-rspace:0; border-collapse:collapse; padding:10px 30px 0 0" valign=3D"top"=
+>
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:27px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                                    The most delicious and innovative coffe=
+es of the season, curated by our coffee experts to delight and surprise.
+                                  </p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+										</td><td align=3D"right" valign=3D"top">
+									<![endif]-->
+<table align=3D"right" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" cla=
+ss=3D"cntr" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none;=
+ -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-si=
+ze-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-collapse:col=
+lapse; max-width:180px" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" class=3D"pt20" style=3D"-moz-text-size-adjust:none; -m=
+s-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-s=
+ize-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspac=
+e:0; border-collapse:collapse; padding:0 0 10px 0" valign=3D"top"> <a style=
+=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-smo=
+othing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none; o=
+utline:none; text-decoration:none; line-height:27px; color:#181818; font-fa=
+mily:&quot;AgipoBoldCond&quot;, Arial, sans-serif; font-weight:400; font-st=
+yle:normal; font-size:16px; mso-line-height-rule:exactly; letter-spacing:-0=
+.3px" target=3D"_blank">
+<img alt=3D"Image of  The 2026 Advent Calendar" border=3D"0" height=3D"auto=
+" role=3D"img" src=3D"https://cdn.shopify.com/s/files/1/0741/0129/3355/file=
+s/Advent_2026.png?v=3D1790280365" style=3D"-moz-text-size-adjust:none; -ms-=
+text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-siz=
+e-adjust:none; text-size-adjust:none; -ms-interpolation-mode:bicubic; outli=
+ne:none; text-decoration:none; display:block; width:100%; height:auto; line=
+-height:40px; color:#181818; ffont-family:&quot;Bau-Regular&quot;, Arial, s=
+ans-serif; font-weight:400; font-style:normal; font-size:12px; mso-line-hei=
+ght-rule:exactly; letter-spacing:-0.3px; background-color:#F3F5E8; max-widt=
+h:180px" width=3D"180"></a>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr></table>
+									<![endif]-->
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 0 40px" valign=3D"top"> <!--[if (gte mso 9)|=
+(IE)]>
+								<table width=3D"520" align=3D"center" style=3D"width:520px;">
+									<tr><td align=3D"left" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-bottom:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"per40 h3-12" style=3D"-moz-text-size-adjust:non=
+e; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-t=
+ext-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-=
+rspace:0; border-collapse:collapse; padding:15px 20px 15px 0; width:180px" =
+valign=3D"middle" width=3D"180">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:18px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:600; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:1px; text-t=
+ransform:uppercase">
+                              ROAST
+                            </h3>
+</td>
+<td align=3D"left" class=3D"per60 p16" style=3D"-moz-text-size-adjust:none;=
+ -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-tex=
+t-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rs=
+pace:0; border-collapse:collapse; padding:10px 0 10px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:27px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                             =20
+                            </p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr>
+									</table>
+									<![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 0 40px" valign=3D"top"> <!--[if (gte mso 9)|=
+(IE)]>
+								<table width=3D"520" align=3D"center" style=3D"width:520px;">
+									<tr><td align=3D"left" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-bottom:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"per40 h3-12" style=3D"-moz-text-size-adjust:non=
+e; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-t=
+ext-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-=
+rspace:0; border-collapse:collapse; padding:15px 20px 15px 0; width:180px" =
+valign=3D"middle" width=3D"180">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:18px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:600; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:1px; text-t=
+ransform:uppercase">
+                              ORIGIN
+                            </h3>
+</td>
+<td align=3D"left" class=3D"per60 p16" style=3D"-moz-text-size-adjust:none;=
+ -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-tex=
+t-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rs=
+pace:0; border-collapse:collapse; padding:10px 0 10px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:27px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                             =20
+                            </p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr>
+									</table>
+									<![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 0 40px" valign=3D"top"> <!--[if (gte mso 9)|=
+(IE)]>
+								<table width=3D"520" align=3D"center" style=3D"width:520px;">
+									<tr><td align=3D"left" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-bottom:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"per40 h3-12" style=3D"-moz-text-size-adjust:non=
+e; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-t=
+ext-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-=
+rspace:0; border-collapse:collapse; padding:15px 20px 15px 0; width:180px" =
+valign=3D"middle" width=3D"180">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:18px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:600; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:1px; text-t=
+ransform:uppercase">
+                              PROCESSING
+                              <br style=3D"-moz-text-size-adjust:none; -ms-=
+text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-siz=
+e-adjust:none; text-size-adjust:none">METHOD
+                            </h3>
+</td>
+<td align=3D"left" class=3D"per60 p16" style=3D"-moz-text-size-adjust:none;=
+ -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-tex=
+t-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rs=
+pace:0; border-collapse:collapse; padding:10px 0 10px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:27px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                             =20
+                            </p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr>
+									</table>
+									<![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 60px 40px" valign=3D"top"> <!--[if (gte mso =
+9)|(IE)]>
+								<table width=3D"520" align=3D"center" style=3D"width:520px;">
+									<tr><td align=3D"left" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; border-bottom:1px solid #181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"per40 h3-12" style=3D"-moz-text-size-adjust:non=
+e; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-t=
+ext-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-=
+rspace:0; border-collapse:collapse; padding:15px 20px 15px 0; width:180px" =
+valign=3D"middle" width=3D"180">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:18px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:600; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:1px; text-t=
+ransform:uppercase">
+                              FLAVOR PROFILE
+                            </h3>
+</td>
+<td align=3D"left" class=3D"per60 p16" style=3D"-moz-text-size-adjust:none;=
+ -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-tex=
+t-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rs=
+pace:0; border-collapse:collapse; padding:10px 0 10px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:27px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+                             =20
+                            </p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr>
+									</table>
+									<![endif]-->
+</td>
+</tr>
+                 =20
+                  =20
+                  =20
+                  =20
+                  =20
+                   <!---END ITEM -->
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 40px 0 40px" valign=3D"top"> <!--[if (gte mso 9)|=
+(IE)]>
+								   <table width=3D"520" align=3D"center" style=3D"width:520px;"><tr=
+><td align=3D"center" valign=3D"top">
+										<![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"h2" style=3D"-moz-text-size-adjust:none; -ms-te=
+xt-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-=
+adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0;=
+ border-collapse:collapse; padding:0 0 0 0" valign=3D"top">
+<h3 style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none; padding:0; margin:0; line-height:28px; color:#181818; font-family:&=
+quot;Bau-Medium&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:12px; mso-line-height-rule:exactly; letter-spacing:2px">
+                              SHIPPING ADDRESS
+                            </h3>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"p16" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:20px 0 40px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:28px; color:#181818; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.5px">
+<a href=3D"#" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:non=
+e; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-=
+size-adjust:none; outline:none; text-decoration:none; color:#181818; font-f=
+amily:&quot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-sty=
+le:normal; font-size:19px; mso-line-height-rule:exactly; letter-spacing:-0.=
+5px">
+                              Gabriel Mariani <br style=3D"-moz-text-size-a=
+djust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; =
+-webkit-text-size-adjust:none; text-size-adjust:none">4 Coventry Close<br s=
+tyle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font=
+-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:non=
+e">
+     =20
+      Camp Hill, <br style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none">
+      United States</a>
+</p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+											</td></tr></table><![endif]-->
+</td>
+</tr>
+</tbody></table>
+<!-- start sub-footer + footer-->
+<table bgcolor=3D"#181818" border=3D"0" cellpadding=3D"0" cellspacing=3D"0"=
+ style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fo=
+nt-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:n=
+one; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-=
+width:600px; width:100%; background-color:#181818" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"p24" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:40px 40px" valign=3D"top"> <!--[if (gte=
+ mso 9)|(IE)]>
+      <table width=3D"520" align=3D"center" style=3D"width:520px;">
+        <tr><td align=3D"center" valign=3D"top">
+          <![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; width:100%" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse" valign=3D"top">
+<img alt=3D"" border=3D"0" height=3D"auto" src=3D"https://d3k81ch9hvuctc.cl=
+oudfront.net/company/HUMGJc/images/9855c3f1-dd15-4cec-82a0-48dbae77d6a1.png=
+" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-f=
+ont-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:=
+none; -ms-interpolation-mode:bicubic; outline:none; text-decoration:none; d=
+isplay:block" width=3D"29">
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+          </td></tr></table>
+      <![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 0 0 0" valign=3D"top"> <!--Start divider-->
+<table align=3D"center" bgcolor=3D"#979797" border=3D"0" cellpadding=3D"0" =
+cellspacing=3D"0" class=3D"divider2" height=3D"1" role=3D"presentation" sty=
+le=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-s=
+moothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none;=
+ mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; width:10=
+0%; height:1px; background-color:#979797; max-width:600px">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" bgcolor=3D"#979797" style=3D"-moz-text-size-adjust:non=
+e; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-t=
+ext-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-=
+rspace:0; border-collapse:collapse; width:100%; max-width:600px; height:1px=
+; background-color:#979797" valign=3D"top"></td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"p24" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:40px 40px" valign=3D"top"> <!--[if (gte=
+ mso 9)|(IE)]>
+      <table width=3D"520" align=3D"center" style=3D"width:520px;">
+        <tr><td align=3D"center" valign=3D"top">
+          <![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; width:100%" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:8px 0 0 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_3">=
+REFER A FRIEND</a>
+</p>
+</td>
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:8px 0 0 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_4">=
+OUR ROASTERS</a>
+</p>
+</td>
+<td align=3D"left" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjus=
+t:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; =
+text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-colla=
+pse:collapse; padding:8px 0 0 0" valign=3D"top">
+<table align=3D"left" bgcolor=3D"#181818" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" role=3D"presentation" style=3D"-moz-text-size-adjust:none; =
+-ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text=
+-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rsp=
+ace:0; border-collapse:collapse; width:70px; background-color:#181818" widt=
+h=3D"70">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 0 0 0" valign=3D"middle">
+<img alt=3D"instagram" height=3D"12" src=3D"https://d3k81ch9hvuctc.cloudfro=
+nt.net/company/HUMGJc/images/6f264d6a-d14d-420c-89f8-cea16e752af3.png" styl=
+e=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-sm=
+oothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none; =
+-ms-interpolation-mode:bicubic; outline:none; text-decoration:none; padding=
+:0 5px 0 0; display:inline-block" width=3D"12">
+</td>
+<td align=3D"center" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms=
+-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-si=
+ze-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace=
+:0; border-collapse:collapse" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_5">
+																INSTAGRAM
+																			</a>
+</p>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:8px 0 0 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_6">=
+GIFT COMETEER</a>
+</p>
+</td>
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:8px 0 0 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_7">=
+STORE LOCATOR</a>
+</p>
+</td>
+<td align=3D"left" style=3D"-moz-text-size-adjust:none; -ms-text-size-adjus=
+t:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; =
+text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-colla=
+pse:collapse; padding:8px 0 0 0" valign=3D"top">
+<table align=3D"left" bgcolor=3D"#181818" border=3D"0" cellpadding=3D"0" ce=
+llspacing=3D"0" role=3D"presentation" style=3D"-moz-text-size-adjust:none; =
+-ms-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text=
+-size-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rsp=
+ace:0; border-collapse:collapse; width:70px; background-color:#181818" widt=
+h=3D"70">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"center" style=3D"-moz-text-size-adjust:none; -ms-text-size-adj=
+ust:none; -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none=
+; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0; border-col=
+lapse:collapse; padding:0 0 0 0" valign=3D"middle">
+<img alt=3D"instagram" height=3D"12" src=3D"https://d3k81ch9hvuctc.cloudfro=
+nt.net/company/HUMGJc/images/6f264d6a-d14d-420c-89f8-cea16e752af3.png" styl=
+e=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-sm=
+oothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none; =
+-ms-interpolation-mode:bicubic; outline:none; text-decoration:none; padding=
+:0 5px 0 0; display:inline-block" width=3D"12">
+</td>
+<td align=3D"center" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms=
+-text-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-si=
+ze-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace=
+:0; border-collapse:collapse" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:16px; color:#FEFFFB; font-family:&q=
+uot;Bau-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:norma=
+l; font-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px"> <a =
+style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-fon=
+t-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:no=
+ne; outline:none; text-decoration:none; color:#FEFFFB; font-family:&quot;Ba=
+u-Regular&quot;, Arial, sans-serif; font-weight:400; font-style:normal; fon=
+t-size:10px; mso-line-height-rule:exactly; letter-spacing:0.6px" target=3D"=
+_blank" href=3D"https://email.cometeer.com/l/01M8FZTMCCZB11PJ0J3S2DBHZE_8">
+																FACEBOOK
+																			</a>
+</p>
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+          </td></tr></table>
+      <![endif]-->
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"p24" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:0 0" valign=3D"top"> <!--[if (gte mso 9=
+)|(IE)]>
+      <table width=3D"520" align=3D"center" style=3D"width:520px;">
+        <tr><td align=3D"center" valign=3D"top">
+          <![endif]-->
+<table align=3D"center" border=3D"0" cellpadding=3D"0" cellspacing=3D"0" st=
+yle=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-font-=
+smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust:none=
+; mso-table-lspace:0; mso-table-rspace:0; border-collapse:collapse; max-wid=
+th:520px; width:100%" width=3D"100%">
+<tbody><tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; =
+-webkit-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-siz=
+e-adjust:none">
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:0 0 10px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:15px; color:#FEFFFB; font-family:Ar=
+ial, sans-serif; font-weight:400; font-style:normal; font-size:10px; mso-li=
+ne-height-rule:exactly; letter-spacing:0.25px"> <a style=3D"-moz-text-size-=
+adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased;=
+ -webkit-text-size-adjust:none; text-size-adjust:none; outline:none; text-d=
+ecoration:none; color:#FEFFFB; font-family:Arial, sans-serif; font-weight:4=
+00; font-style:normal; font-size:10px; mso-line-height-rule:exactly; letter=
+-spacing:0.25px" target=3D"_blank" href=3D"https://email.cometeer.com/l/01M=
+8FZTMCCZB11PJ0J3S2DBHZE_9">
+																You received this email because you=E2=80=99ve indicated in=
+terest in Cometeer. If you no longer wish to receive these emails, please <=
+span style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webki=
+t-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adju=
+st:none; border-bottom:1px solid #FEFFFB">unsubscribe here</span>. </a>
+</p>
+</td>
+</tr>
+<tr style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit=
+-font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjus=
+t:none">
+<td align=3D"left" class=3D"ftr" style=3D"-moz-text-size-adjust:none; -ms-t=
+ext-size-adjust:none; -webkit-font-smoothing:antialiased; -webkit-text-size=
+-adjust:none; text-size-adjust:none; mso-table-lspace:0; mso-table-rspace:0=
+; border-collapse:collapse; padding:0 0 40px 0" valign=3D"top">
+<p style=3D"-moz-text-size-adjust:none; -ms-text-size-adjust:none; -webkit-=
+font-smoothing:antialiased; -webkit-text-size-adjust:none; text-size-adjust=
+:none; padding:0; margin:0; line-height:15px; color:#FEFFFB; font-family:Ar=
+ial, sans-serif; font-weight:400; font-style:normal; font-size:10px; mso-li=
+ne-height-rule:exactly; letter-spacing:0.25px"> <a style=3D"-moz-text-size-=
+adjust:none; -ms-text-size-adjust:none; -webkit-font-smoothing:antialiased;=
+ -webkit-text-size-adjust:none; text-size-adjust:none; outline:none; text-d=
+ecoration:none; color:#FEFFFB; font-family:Arial, sans-serif; font-weight:4=
+00; font-style:normal; font-size:10px; mso-line-height-rule:exactly; letter=
+-spacing:0.25px" target=3D"_blank" href=3D"https://email.cometeer.com/l/01M=
+8FZTMCCZB11PJ0J3S2DBHZE_10">
+																Cometeer =C2=B7 21 Great Republic Dr =C2=B7 Gloucester MA 0=
+1930 =C2=B7 USA
+																			</a>
+</p>
+</td>
+</tr>
+</tbody></table>
+<!--[if (gte mso 9)|(IE)]>
+          </td></tr></table>
+      <![endif]-->
+</td>
+</tr>
+</tbody></table>
+</td>
+</tr>
+</tbody></table>
+<!--start wrapper-->
+</td>
+</tr>
+</tbody></table>
+
+<img src=3D"https://email.cometeer.com/o/01M8FZTMCCZB11PJ0J3S2DBHZE" alt=3D=
+"" width=3D"1" height=3D"1" border=3D"0" style=3D"height:1px !important;wid=
+th:1px !important;border-width:0 !important;margin-top:0 !important;margin-=
+bottom:0 !important;margin-right:0 !important;margin-left:0 !important;padd=
+ing-top:0 !important;padding-bottom:0 !important;padding-right:0 !important=
+;padding-left:0 !important;"/></body></html>
+--02f94afa28cbda46b46129f6c00a9195a8ea62ce8dacbacadc59b2681dd3--

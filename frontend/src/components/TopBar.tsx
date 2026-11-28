@@ -1,25 +1,33 @@
 import { boot } from '../api';
+import mark from '../images/janus-white.svg';
 
-/** The site's navbar, in the same style as the Domain Inspector's search bar. */
+/** The site's bar, as on the other utilities: the mark at the left, then cells divided by thin rules; the main action is a solid block at the right edge. */
 export function TopBar({ onNew }: { onNew?: () => void }) {
     return (
-        <header className="navbar navbar-expand-lg bd-navbar">
-            <nav className="container-xxl bd-gutter d-flex align-items-center">
-                <a href={boot.base} className="navbar-brand d-flex align-items-center gap-2 text-reset" onClick={(e) => {
-                    if (onNew) {
-                        e.preventDefault();
-                        onNew();
-                    }
-                }}>
-                    <i className="bi bi-envelope-paper" />
+        <header className="bp-nav">
+            <div className="bp-nav-inner">
+                <a
+                    href={boot.base}
+                    className="bp-nav-brand text-reset"
+                    onClick={(e) => {
+                        if (onNew) {
+                            e.preventDefault();
+                            onNew();
+                        }
+                    }}
+                >
+                    <span className="brand-mark">
+                        <img src={mark} width={24} height={24} alt="" />
+                    </span>
                     <span>.janus</span>
                 </a>
+                <span className="flex-grow-1" />
                 {onNew && (
-                    <button type="button" className="btn btn-outline-light btn-sm ms-auto" onClick={onNew}>
-                        <i className="bi bi-plus-lg me-1" /> Analyze another
+                    <button type="button" className="bp-nav-cell bp-nav-cell--solid" onClick={onNew}>
+                        <i className="bi bi-plus-lg me-2" /> Analyze another
                     </button>
                 )}
-            </nav>
+            </div>
         </header>
     );
 }

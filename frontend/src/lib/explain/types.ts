@@ -5,7 +5,7 @@ import type { Route } from '../route';
 
 export type Tone = 'good' | 'bad' | 'warn' | 'info' | 'muted';
 
-/** One labelled piece of information read out of a header. */
+/** One labeled piece of information read out of a header. */
 export interface Fact {
     label: string;
     value: string;

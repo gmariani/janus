@@ -3,7 +3,7 @@ import { fact, pairs, timeFacts, type Explainer, type Fact, type Tone } from './
 
 // Field meanings from Microsoft's "Anti-spam message headers"
 // (learn.microsoft.com/defender-office-365/message-headers-eop-mdo).
-// Each row is labelled "Full Name (CODE)"; the value is the decoded meaning, the raw value is in its tooltip.
+// Each row is labeled "Full Name (CODE)"; the value is the decoded meaning, the raw value is in its tooltip.
 
 /** A decoded value: what it means, how good or bad, and a longer explanation. */
 type Meaning = [value: string, tone: Tone, hint?: string];
@@ -68,7 +68,7 @@ const CAT: Record<string, Meaning> = {
     HPHSH: ['High-confidence phishing', 'bad'],
     HPHISH: ['High-confidence phishing', 'bad'],
     HSPM: ['High-confidence spam', 'bad'],
-    INTOS: ['Intra-organisation phishing', 'bad'],
+    INTOS: ['Intra-organization phishing', 'bad'],
     MALW: ['Malware', 'bad'],
     OSPM: ['Outbound spam', 'bad'],
     PHSH: ['Phishing', 'bad'],
@@ -80,9 +80,9 @@ const CAT: Record<string, Meaning> = {
 };
 
 const DIR: Record<string, Meaning> = {
-    INB: ['Inbound', 'info', 'From outside the organisation.'],
-    OUT: ['Outbound', 'info', 'Leaving the organisation.'],
-    INT: ['Internal', 'info', 'Between users of the same organisation.'],
+    INB: ['Inbound', 'info', 'From outside the organization.'],
+    OUT: ['Outbound', 'info', 'Leaving the organization.'],
+    INT: ['Internal', 'info', 'Between users of the same organization.'],
 };
 
 const IPV: Record<string, Meaning> = {
@@ -92,7 +92,7 @@ const IPV: Record<string, Meaning> = {
 
 const SFTY: Record<string, Meaning> = {
     '9.19': ['Domain impersonation', 'warn', 'The sending domain imitates a protected domain; a safety tip was added.'],
-    '9.20': ['User impersonation', 'warn', 'The sender imitates a user in the organisation or a protected user; a safety tip was added.'],
+    '9.20': ['User impersonation', 'warn', 'The sender imitates a user in the organization or a protected user; a safety tip was added.'],
     '9.25': ['First contact', 'warn', 'The "You don\'t often get email from…" safety tip was shown.'],
 };
 
@@ -106,7 +106,7 @@ const RULE_IDS_HINT = "Ids of Microsoft's internal filter rules that matched. Mi
 
 /**
  * Rule ids whose meaning was worked out by trial and error, not published by Microsoft.
- * From decode-spam-headers by Mariusz Banach (github.com/mgeeky/decode-spam-headers, MIT licence).
+ * From decode-spam-headers by Mariusz Banach (github.com/mgeeky/decode-spam-headers, MIT license).
  */
 const KNOWN_RULES: Record<string, string> = {
     '35100500006': 'Embedded image',
@@ -258,9 +258,9 @@ export const mailboxDelivery: Explainer = (field) => {
 
 const AUTH_AS: Record<string, string> = {
     Anonymous: 'An unauthenticated sender from the internet.',
-    Internal: 'A sender inside the same organisation.',
+    Internal: 'A sender inside the same organization.',
     Partner: 'A sender authenticated through a partner connector.',
-    External: 'Authenticated, but from outside the organisation.',
+    External: 'Authenticated, but from outside the organization.',
 };
 
 export const authAs: Explainer = (field) => ({ facts: fact('Authenticated as', field.value.trim(), { hint: AUTH_AS[field.value.trim()] }) });
@@ -279,7 +279,7 @@ const FROM_ENTITY: Record<string, string> = { Hosted: 'From a mailbox in Exchang
 
 export const fromEntity: Explainer = (field) => ({ facts: fact('Sender', field.value.trim(), { hint: FROM_ENTITY[field.value.trim()] }) });
 
-const MAILBOX_TYPE: Record<string, string> = { HOSTED: 'An Exchange Online mailbox.', ONPREMISES: "A mailbox on the organisation's own Exchange server (hybrid)." };
+const MAILBOX_TYPE: Record<string, string> = { HOSTED: 'An Exchange Online mailbox.', ONPREMISES: "A mailbox on the organization's own Exchange server (hybrid)." };
 
 export const mailboxType: Explainer = (field) => ({ facts: fact('Mailbox type', field.value.trim(), { hint: MAILBOX_TYPE[field.value.trim().toUpperCase()] }) });
 
@@ -290,10 +290,10 @@ export const userPrincipalName: Explainer = (field) => {
 };
 
 export const tenantId: Explainer = (field) => ({
-    facts: fact('Tenant id', field.value, { mono: true, hint: 'The Microsoft 365 organisation (Entra ID tenant) this copy of the message belongs to.' }),
+    facts: fact('Tenant id', field.value, { mono: true, hint: 'The Microsoft 365 organization (Entra ID tenant) this copy of the message belongs to.' }),
 });
 
-const DIRECTION: Record<string, string> = { Incoming: 'From outside the organisation.', Originating: 'Sent by a user of this organisation.' };
+const DIRECTION: Record<string, string> = { Incoming: 'From outside the organization.', Originating: 'Sent by a user of this organization.' };
 
 export const directionality: Explainer = (field) => ({ facts: fact('Direction', field.value.trim(), { hint: DIRECTION[field.value.trim()] }) });
 
@@ -359,6 +359,6 @@ export const MICROSOFT: Record<string, Explainer> = {
     'x-ms-has-attach': hasAttach,
     ...MICROSOFT_FLAGS,
     'x-customspam': (field) => ({
-        facts: [{ label: 'Advanced Spam Filter setting', value: field.value.trim(), tone: 'warn', hint: "An Advanced Spam Filter (ASF) option in the recipient organisation's anti-spam policy matched this message." }],
+        facts: [{ label: 'Advanced Spam Filter setting', value: field.value.trim(), tone: 'warn', hint: "An Advanced Spam Filter (ASF) option in the recipient organization's anti-spam policy matched this message." }],
     }),
 };

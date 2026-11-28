@@ -47,6 +47,12 @@ $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCit
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>.janus</title>
     <meta name="description" content="Paste an email or drop an .eml/.msg file to see the path it took, whether each hop was encrypted, SPF/DKIM/DMARC results and what every header means.">
+    <meta name="author" content="Gabriel Mariani - mariani.life">
+    <link rel="icon" type="image/svg+xml" href="<?= $e($base) ?>images/janus.svg">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= $e($base) ?>images/janus_16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= $e($base) ?>images/janus_32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="<?= $e($base) ?>images/janus_48.png">
+    <link rel="apple-touch-icon" href="<?= $e($base) ?>images/janus_128.png">
     <?php if ($config->googleAnalyticsId) { ?>
         <!-- Google tag (gtag.js) -->
         <script async src="https://www.googletagmanager.com/gtag/js?id=<?= $e($config->googleAnalyticsId) ?>"></script>
@@ -67,23 +73,27 @@ $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCit
 
 </head>
 
-<body>
+<body class="page">
     <div id="root"></div>
 
-    <footer class="bd-footer py-2 py-md-3 mt-5 bg-body-tertiary">
-        <div class="container py-2 py-md-3 px-4 px-md-3 text-body-secondary text-center">
-            <small class="mb-3 d-block">
-                Your email is read entirely in your browser and is never uploaded. Only the IP addresses and host names of the
-                servers it passed through are sent to this site, to look up their location and reverse DNS.
-            </small>
-            <small class="d-block">
-                Headers describe what each server <em>said</em> happened. Everything below the first server you trust can be forged by the sender.
-            </small>
-            <small class="d-block">
+    <!-- The frame's last rows, as on the other utilities: what's sent where, then who made it. -->
+    <div class="frame footer-notes">
+        <p>
+            Your email is read entirely in your browser and is never uploaded. Only the IP addresses and host names of the
+            servers it passed through are sent to this site, to look up their location and reverse DNS.
+        </p>
+        <p>
+            Headers describe what each server <em>said</em> happened. Everything below the first server you trust can be forged by the sender.
+        </p>
+    </div>
+    <footer class="frame frame-footer">
+        <span>© <?= date('Y') ?> Gabriel Mariani</span>
+        <?php if ($config->ipinfoToken || $usesDbIp) { ?>
+            <span>
                 <?php if ($config->ipinfoToken) { ?>IP data powered by <a href="https://ipinfo.io" target="_blank" rel="noopener">IPinfo</a><?= $usesDbIp ? ' and ' : '' ?><?php } ?>
                 <?php if ($usesDbIp) { ?><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a><?php } ?>
-            </small>
-        </div>
+            </span>
+        <?php } ?>
     </footer>
 </body>
 

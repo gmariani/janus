@@ -5,7 +5,7 @@ import type { HeaderField } from './message';
 import { receivedBySameBox } from './received';
 import type { Route } from './route';
 
-/** Same organisation, or two names of one known service (outlook.com / office365.com). */
+/** Same organization, or two names of one known service (outlook.com / office365.com). */
 function sameOperator(a: string | null | undefined, b: string | null | undefined): boolean {
     if (!a || !b || !a.includes('.') || !b.includes('.')) return false;
     if (organizationalDomain(a) === organizationalDomain(b)) return true;

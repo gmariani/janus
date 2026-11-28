@@ -4,6 +4,7 @@ import { InputPanel } from './components/InputPanel';
 import { LookupContext } from './components/links';
 import { Highlighted } from './components/Lookalikes';
 import { TopBar } from './components/TopBar';
+import { SectionBar } from './components/ui';
 import { analyze, type Analysis } from './lib/analyze';
 import { handledMessage } from './lib/explain';
 import type { LoadedEmail } from './lib/files';
@@ -137,6 +138,7 @@ function Results({ analysis, note, onOpen }: { analysis: Analysis; note: string 
         { key: 'summary', title: 'Summary' },
         {
             key: 'route',
+           
             title: (
                 <>
                     Route
@@ -152,38 +154,53 @@ function Results({ analysis, note, onOpen }: { analysis: Analysis; note: string 
 
     return (
         <LookupContext.Provider value={lookup}>
-            <main className="container-xxl bd-gutter mt-3 my-md-4 bd-content">
-                <h1 className="display-6 bd-title mb-2 text-center text-break">{analysis.subject ? marked(analysis.subject) : <span className="text-body-secondary">(no subject)</span>}</h1>
-                <p className="text-center text-body-secondary mb-4">
-                    {analysis.from ? <>From {marked(analysis.from.name ?? analysis.from.address)}</> : 'Unknown sender'}
-                    {relay && ` · via ${relay.service.name}`}
-                    {lookalikes.length > 0 && (
-                        <button type="button" className="btn btn-link btn-sm p-0 ms-2 link-danger align-baseline" onClick={() => setTab('summary')}>
-                            <i className="bi bi-incognito me-1" />
-                            disguised letters
-                        </button>
-                    )}
-                </p>
-                {note && (
-                    <Alert variant="secondary" className="py-2">
-                        {note}
-                    </Alert>
-                )}
-                {lookup.status === 'error' && tab !== 'route' && (
-                    <Alert variant="warning" className="py-2 small">
-                        Couldn't locate the servers: {lookup.error}
-                    </Alert>
-                )}
+            <main className="frame bd-content">
+                <SectionBar index="01" title="Email">
+                    <span className="privacy-note">
+                        <i className="bi bi-shield-lock-fill" /> Read in your browser · never uploaded
+                    </span>
+                </SectionBar>
+                {/* The title block: what the email says it is. The tab menu under it closes the section. */}
+                <section>
+                    <div className="cell-row">
+                        <div className="cell cell--title">
+                            <h1 className="display-6 bd-title mb-1 text-break">{analysis.subject ? marked(analysis.subject) : <span className="text-body-secondary">(no subject)</span>}</h1>
+                            <p className="text-body-secondary mb-0">
+                                {lookalikes.length > 0 && (
+                                    <button type="button" className="badge text-bg-danger border-0 me-2" onClick={() => setTab('summary')}>
+                                        <i className="bi bi-incognito me-1" />
+                                        Disguised letters
+                                    </button>
+                                )}
+                                {analysis.from ? <>From {marked(analysis.from.name ?? analysis.from.address)}</> : 'Unknown sender'}
+                                {relay && ` · via ${relay.service.name}`}
+                            </p>
+                            {note && (
+                                <Alert variant="secondary" className="py-2 mt-3 mb-0">
+                                    {note}
+                                </Alert>
+                            )}
+                            {lookup.status === 'error' && tab !== 'route' && (
+                                <Alert variant="warning" className="py-2 small mt-3 mb-0">
+                                    Couldn't locate the servers: {lookup.error}
+                                </Alert>
+                            )}
+                        </div>
+                    </div>
+                </section>
 
                 <Tab.Container activeKey={tab} onSelect={(key) => key && setTab(key as TabKey)} mountOnEnter>
-                    <Nav variant="pills" className="mb-3 justify-content-center" role="tablist">
-                        {tabs.map(({ key, title }) => (
-                            <Nav.Item key={key}>
-                                <Nav.Link eventKey={key}>{title}</Nav.Link>
-                            </Nav.Item>
-                        ))}
-                    </Nav>
-                    <Tab.Content>
+                    {/* The switch between views, under the subject. */}
+                    <div className="tab-dock frame-section">
+                        <Nav variant="pills" className="bar-tabs" role="tablist">
+                            {tabs.map(({ key, title }) => (
+                                <Nav.Item key={key}>
+                                    <Nav.Link eventKey={key}>{title}</Nav.Link>
+                                </Nav.Item>
+                            ))}
+                        </Nav>
+                    </div>
+                    <Tab.Content className="results">
                         <Tab.Pane eventKey="summary">
                             <SummaryTab analysis={analysis} stops={stops} networks={networks} live={live} lookalikes={lookalikes} onShowTab={(t) => setTab(t as TabKey)} />
                         </Tab.Pane>

@@ -7,7 +7,7 @@ import { lookupTargets } from './lib/stops';
 import type { AsyncState, LookupState, NetworkInfo } from './types';
 
 /**
- * Asks the server where the relays in this route are. Runs once per analysed
+ * Asks the server where the relays in this route are. Runs once per analyzed
  * email; the page works fine without it (no map, no locations).
  */
 export function useRelayLookup(route: Route | null): { lookup: LookupState; retry: () => void } {

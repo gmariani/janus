@@ -8,7 +8,8 @@ export default defineConfig({
     plugins: [react()],
     resolve: {
         // msgreader's iconv-lite needs Node's Buffer; the browser's TextDecoder does the same job.
-        alias: { 'iconv-lite': '/frontend/src/lib/iconv-shim.ts' },
+        // A full path: the dev server's dependency pre-bundling reads a leading "/" as the disk's root, not the project's.
+        alias: { 'iconv-lite': decodeURIComponent(new URL('./frontend/src/lib/iconv-shim.ts', import.meta.url).pathname) },
     },
     // Relative asset URLs so the site works from a sub-directory (e.g. /projects/janus/).
     base: './',

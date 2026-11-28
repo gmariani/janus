@@ -183,7 +183,7 @@ const MULTI_PART_SUFFIXES = new Set([
     'co.th', 'in.th', 'com.vn', 'com.pk', 'com.eg', 'com.sa', 'com.pl', 'co.at', 'or.at', 'gv.at',
 ]);
 
-/** "mail.news.example.co.uk" => "example.co.uk" (approximate organisational domain, RFC 7489 §3.2). */
+/** "mail.news.example.co.uk" => "example.co.uk" (approximate organizational domain, RFC 7489 §3.2). */
 export function organizationalDomain(domain: string): string {
     const labels = domain.toLowerCase().replace(/\.$/, '').split('.');
     if (labels.length <= 2) return labels.join('.');

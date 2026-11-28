@@ -53,7 +53,7 @@ export function RouteTab({ analysis, stops, onRetry }: { analysis: Analysis; sto
                 </div>
             )}
 
-            <SectionTitle className="mt-5">
+            <SectionTitle>
                 Map{' '}
                 <HelpButton>
                     Locations are approximate, from IP geolocation{lookup.status === 'ready' && lookup.data.geoSource !== 'none' ? ` (${lookup.data.geoSource})` : ''}. Servers named without an address were looked up in DNS today, which may differ from when the message was sent.
@@ -66,7 +66,7 @@ export function RouteTab({ analysis, stops, onRetry }: { analysis: Analysis; sto
                 {lookup.status === 'idle' && <p className="text-body-secondary mb-0">No public addresses to locate.</p>}
             </div>
 
-            <SectionTitle className="mt-5">Hops</SectionTitle>
+            <SectionTitle>Hops</SectionTitle>
             <div className="bd-group row">
                 {route.hops.map((hop) => (
                     <div key={hop.number} className="hop">

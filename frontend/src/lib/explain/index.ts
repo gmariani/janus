@@ -36,7 +36,7 @@ export interface ExplainedHeader {
     facts: Fact[];
     rules: SpamRule[];
     help: string | null;
-    /** Neither a known header nor one belonging to a recognised service. */
+    /** Neither a known header nor one belonging to a recognized service. */
     unrecognized: boolean;
 }
 
@@ -86,7 +86,7 @@ export function handledMessage(detected: DetectedService): boolean {
     return detected.evidence.some((e) => !e.startsWith('Headers:'));
 }
 
-/** Every header gets at least one labelled row, so they all read the same; long values are cut, the raw header has them in full. */
+/** Every header gets at least one labeled row, so they all read the same; long values are cut, the raw header has them in full. */
 function valueFact(field: HeaderField): Fact {
     const value = field.decoded.trim();
     if (!value) return { label: 'Value', value: '(empty)', tone: 'muted' };
