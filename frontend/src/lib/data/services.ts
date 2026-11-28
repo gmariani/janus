@@ -6,7 +6,8 @@
  * - messageIds: Message-ID domain suffixes it generates
  * - dkim:       domains it signs with (DKIM d=)
  * - feedbackId: the last field of its Feedback-ID header (Gmail feedback loop)
- * - abuse:      where to report spam/phishing sent through it
+ * - abuse:      where to report spam/phishing sent through it; `asks` lists what its
+ *               report form wants pasted, when that isn't just ids to quote
  * - account:    headers whose values identify the customer account; quote them in a report
  *
  * A service's headers are grouped under its name on the Headers tab. Order
@@ -25,9 +26,12 @@ export interface Service {
     feedbackId?: RegExp;
     /** Generic-looking headers grouped under this service only once other evidence finds it. */
     relatedHeaders?: RegExp;
-    abuse?: { email?: string; url?: string };
+    abuse?: { email?: string; url?: string; asks?: ReportField[] };
     account?: string[];
 }
+
+/** Parts of the message a report form asks for. */
+export type ReportField = 'from' | 'headers' | 'subject' | 'body';
 
 /** Kinds whose own headers are written when the message is sent (so they're on the sender's side). */
 export const SENDING_KINDS = new Set(['Email sending service', 'Marketing platform', 'Help desk']);
@@ -235,7 +239,7 @@ export const SERVICES: Service[] = [
         hosts: ['google.com', 'googlemail.com', 'gmail.com', 'gmr-mx.google.com'],
         messageIds: ['mail.gmail.com', 'google.com'],
         dkim: ['gmail.com', 'google.com', 'googlegroups.com', '1e100.net', 'gappssmtp.com'],
-        abuse: { url: 'https://support.google.com/mail/contact/abuse' },
+        abuse: { url: 'https://support.google.com/mail/contact/abuse', asks: ['from', 'headers', 'subject', 'body'] },
     },
     {
         name: 'Yahoo / AOL',

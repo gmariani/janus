@@ -3,7 +3,8 @@ import { domainOf, parseAddressList } from './address';
 import type { Analysis } from './analyze';
 import { aligned, organizationalDomain } from './auth';
 import type { Tone } from './explain';
-import { hostMatches, SERVICES } from './data/services';
+import { hostMatches, SERVICES, type ReportField } from './data/services';
+import { isAttachment, leafParts } from './mime';
 import { formatUtc } from './format';
 import { ipScope } from './ip';
 import { findHeader, type HeaderField } from './message';
@@ -26,8 +27,8 @@ export interface ReportTarget {
     why: string;
     email: string | null;
     url: string | null;
-    /** Identifiers to quote so they can find the account or server. */
-    quote: { name: string; value: string }[];
+    /** Identifiers to quote so they can find the account or server; `block` values (headers, body) are many lines, to copy rather than show. */
+    quote: { name: string; value: string; block?: boolean }[];
     /** Where the contact came from: our list of services, or the registry, live. */
     source: 'service' | 'registry' | 'domain' | 'general';
 }
@@ -89,6 +90,46 @@ function accountIds(analysis: Analysis, keys: string[]): { label: string; value:
         const ids = explained.facts.filter((f) => f.mono && f.tone !== 'muted');
         return ids.length ? ids.map((f) => ({ label: f.label, value: f.value })) : [{ label: explained.field.name, value: explained.field.value.trim() }];
     });
+}
+
+/** One part of the message, ready to paste into a report form's box; nothing when the message lacks it. */
+function formField(analysis: Analysis, field: ReportField): ReportTarget['quote'] {
+    switch (field) {
+        case 'from':
+            return analysis.from ? [{ name: 'From', value: analysis.from.address }] : [];
+        case 'subject':
+            return analysis.subject?.trim() ? [{ name: 'Subject', value: analysis.subject.trim() }] : [];
+        case 'headers':
+            return [{ name: 'Headers', value: analysis.message.headers.map((f) => f.raw).join('\n'), block: true }];
+        case 'body': {
+            const body = bodyText(analysis);
+            return body ? [{ name: 'Body', value: body, block: true }] : [];
+        }
+    }
+}
+
+/** The message text as a reader sees it: the plain-text part, else the HTML part without its markup. */
+function bodyText(analysis: Analysis): string | null {
+    if (!analysis.mime) return null;
+    const parts = leafParts(analysis.mime).filter((p) => p.text !== null && !isAttachment(p));
+    const plain = parts.find((p) => p.type === 'text/plain')?.text;
+    if (plain?.trim()) return plain.trim();
+    const html = parts.find((p) => p.type === 'text/html')?.text;
+    if (!html?.trim()) return null;
+    const text = html
+        .replace(/<(style|script|head)\b[\s\S]*?<\/\1>/gi, '')
+        .replace(/<br\s*\/?>|<\/(p|div|tr|li|h[1-6])>/gi, '\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    return text || null;
 }
 
 export function senderReport(analysis: Analysis, networks: Record<string, NetworkInfo | null> | null): SenderReport {
@@ -200,8 +241,14 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
     for (const detected of analysis.services) {
         const s = detected.service;
         if (detected.side !== 'sending' || s.kind === 'Security gateway' || s.kind === 'Spam filter' || s.kind === 'Hosting control panel') continue;
-        const quote = (s.account ?? []).map((key) => h(key)).filter((f): f is HeaderField => !!f?.value.trim()).map((f) => ({ name: f.name, value: f.value.trim() }));
-        if (messageId && !quote.some((q) => q.name.toLowerCase() === 'message-id')) quote.push({ name: 'Message-ID', value: messageId });
+        let quote: ReportTarget['quote'];
+        if (s.abuse?.asks) {
+            // A form with its own boxes: give them exactly what it asks for.
+            quote = s.abuse.asks.flatMap((field) => formField(analysis, field));
+        } else {
+            quote = (s.account ?? []).map((key) => h(key)).filter((f): f is HeaderField => !!f?.value.trim()).map((f) => ({ name: f.name, value: f.value.trim() }));
+            if (messageId && !quote.some((q) => q.name.toLowerCase() === 'message-id')) quote.push({ name: 'Message-ID', value: messageId });
+        }
         targets.push({
             who: s.name,
             role: s.kind,

@@ -321,6 +321,17 @@ describe('who sent it and where to report it', () => {
         expect(report.actual.find((i) => i.label === 'Sent through')?.value).toBe('Google (Gmail / Workspace)');
     });
 
+    it("gives Google's report form what it asks for (From, headers, subject, body), not the Message-ID", () => {
+        const a = analyze(`${m365.trimEnd()}\n\n<p>Hello&nbsp;there</p>\n`);
+        const google = senderReport(a, null).targets.find((t) => t.who === 'Google (Gmail / Workspace)');
+        const quote = Object.fromEntries((google?.quote ?? []).map((q) => [q.name, q]));
+        expect(Object.keys(quote)).toEqual(['From', 'Headers', ...(a.subject ? ['Subject'] : []), 'Body']);
+        expect(quote.From.value).toBe(a.from?.address);
+        expect(quote.Headers).toMatchObject({ block: true });
+        expect(quote.Headers.value).toBe(a.message.headers.map((f) => f.raw).join('\n'));
+        expect(quote.Body.value).toContain('Hello');
+    });
+
     it('flags an account that logged in as someone other than the From address', () => {
         const a = analyze(
             [

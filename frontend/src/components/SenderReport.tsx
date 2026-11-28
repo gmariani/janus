@@ -156,6 +156,11 @@ function Long({ value, code = false }: { value: string; code?: boolean }) {
     );
 }
 
+function lineCount(text: string): string {
+    const n = text.split('\n').length;
+    return n === 1 ? '1 line' : `${n} lines`;
+}
+
 const SOURCE_BADGE: Record<ReportTarget['source'], string | null> = {
     service: null,
     registry: 'from the registry',
@@ -194,7 +199,15 @@ function Target({ target }: { target: ReportTarget }) {
                     <span className="text-body-secondary">Quote: </span>
                     {target.quote.map((q, i) => (
                         <span key={i} className="quote-item">
-                            {q.name}: <Long value={q.value} code />
+                            {q.name}:{' '}
+                            {q.block ? (
+                                <>
+                                    <span className="text-body-secondary">{lineCount(q.value)}</span>
+                                    <CopyButton text={q.value} />
+                                </>
+                            ) : (
+                                <Long value={q.value} code />
+                            )}
                         </span>
                     ))}
                 </div>
