@@ -7,6 +7,12 @@ export interface LoadedEmail {
     note: string | null;
     /** The body was put back together (from an Outlook .msg), so it isn't byte for byte what the sender signed. */
     bodyRebuilt?: boolean;
+    /**
+     * The header block as received, when the source's own headers were adjusted
+     * to fit a rebuilt body (its Content-Type is new). DKIM signatures are checked
+     * against these, since they often cover Content-Type.
+     */
+    receivedHeaders?: string;
 }
 
 /** Outlook .msg files are OLE compound documents: they start with D0 CF 11 E0. */
@@ -51,11 +57,18 @@ async function readMsg(bytes: Uint8Array): Promise<LoadedEmail> {
         );
     }
     const rebuilt = msgToEml(msg);
+    if (rebuilt.original) {
+        return {
+            source: rebuilt.source,
+            note: 'Outlook .msg file with an S/MIME signature: Outlook keeps the signed message as it was sent, so the body is the original and DKIM body hashes can be checked.',
+        };
+    }
     const skipped = rebuilt.skipped.length ? ` ${rebuilt.skipped.join(', ')} couldn't be extracted.` : '';
     return {
         source: rebuilt.source,
         note: `Outlook .msg file: the headers are as received, but Outlook stores the body in its own format, so the content and attachments were rebuilt from it. DKIM body hashes can't be checked against a rebuilt body.${skipped}`,
         bodyRebuilt: true,
+        receivedHeaders: msg.fields.headers,
     };
 }
 

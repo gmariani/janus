@@ -1,7 +1,7 @@
 import { parseAddressList, type Mailbox } from './address';
 import { summarizeAuth, type AuthSummary } from './auth';
 import { detectServices, explainHeaders, type DetectedService, type ExplainedHeader } from './explain';
-import { findHeader, splitMessage, type RawMessage } from './message';
+import { findHeader, splitMessage, type HeaderField, type RawMessage } from './message';
 import { parseMime, type MimePart } from './mime';
 import { buildRoute, type Route } from './route';
 import { handoffIndex } from './sides';
@@ -21,12 +21,22 @@ export interface Analysis {
     handoff: number | null;
     /** The body was rebuilt (from an Outlook .msg), so it can't be checked against DKIM's body hash. */
     bodyRebuilt: boolean;
+    /** The headers DKIM signatures are checked against: as received, even when the message's own were adjusted for a rebuilt body. */
+    dkimHeaders: HeaderField[];
 }
 
 /** Everything the page shows, worked out from the message source alone (no network). */
-export function analyze(source: string, { bodyRebuilt = false } = {}): Analysis {
+export function analyze(source: string, { bodyRebuilt = false, receivedHeaders }: { bodyRebuilt?: boolean; receivedHeaders?: string } = {}): Analysis {
     const message = splitMessage(source);
     const { headers } = message;
+    let dkimHeaders = headers;
+    if (receivedHeaders?.trim()) {
+        try {
+            dkimHeaders = splitMessage(receivedHeaders).headers;
+        } catch {
+            // Unreadable on its own: fall back to the message's headers.
+        }
+    }
     const route = buildRoute(headers);
     const auth = summarizeAuth(headers);
     const handoff = handoffIndex(headers, route);
@@ -45,5 +55,6 @@ export function analyze(source: string, { bodyRebuilt = false } = {}): Analysis 
         mime: message.hasBody && message.body.trim() ? parseMime(headers, message.body) : null,
         handoff,
         bodyRebuilt,
+        dkimHeaders,
     };
 }

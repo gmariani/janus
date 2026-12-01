@@ -720,6 +720,61 @@ describe('Outlook .msg files', () => {
         expect(leafParts(attached.mime!)[0].text).toBe('Inner body');
     });
 
+    describe('S/MIME signed messages', () => {
+        const received = 'Received: from mx.example.com by mx.example.org; Mon, 5 Jan 2026 10:00:00 +0000\r\nDKIM-Signature: v=1; a=rsa-sha256; d=example.com; s=s1; h=from:subject:content-type;\r\n\tbh=x; b=y\r\nFrom: Ann <ann@example.com>\r\nSubject: Signed\r\nMIME-Version: 1.0\r\nContent-Type: multipart/signed; protocol="application/pkcs7-signature";\r\n\tmicalg=sha-256; boundary="----=_sig"\r\n\r\n';
+        const body = '------=_sig\r\nContent-Type: text/plain; charset=us-ascii\r\n\r\nHello  there \r\n\r\n------=_sig\r\nContent-Type: application/pkcs7-signature; name="smime.p7s"\r\nContent-Transfer-Encoding: base64\r\n\r\nMIAGCSqG\r\n\r\n------=_sig--\r\n';
+        const entity = (boundary: string) => `Content-Type: multipart/signed; protocol="application/pkcs7-signature"; micalg=sha-256;\r\n\tboundary="${boundary}"\r\n\r\n${body}`;
+        const signed = (headers: string, p7m: Uint8Array, messageClass = 'IPM.Note.SMIME.MultipartSigned') =>
+            msg({ headers, messageClass, body: 'Hello there', attachments: [{ dataType: 'attachment', name: 'smime.p7m', fileName: 'smime.p7m', attachMimeTag: 'multipart/signed' }] }, { 'smime.p7m': p7m });
+
+        it('uses the signed message Outlook kept, with the headers as received', () => {
+            const result = msgToEml(signed(received, new TextEncoder().encode(entity('----=_sig'))));
+            expect(result.original).toBe(true);
+            expect(result.source).toBe(`${received.replace(/\r\n/g, '\n').trimEnd()}\n\n${body}`);
+            const a = analyze(result.source);
+            expect(a.mime?.type).toBe('multipart/signed');
+            expect(a.message.body).toContain('Hello  there ');
+        });
+
+        it("uses the entity's own Content-Type when the received one doesn't match", () => {
+            const result = msgToEml(signed(received, new TextEncoder().encode(entity('other'))));
+            expect(result.original).toBe(true);
+            expect(result.source).not.toContain('----=_sig"');
+            expect(result.source).toContain('boundary="other"');
+            expect(result.source.split('\n\n')[0].match(/^content-type:/gim)).toHaveLength(1);
+        });
+
+        it('rebuilds opaque-signed and encrypted messages as before', () => {
+            const result = msgToEml(signed(received, Uint8Array.of(0x30, 0x80, 0x06, 0x09), 'IPM.Note.SMIME'));
+            expect(result.original).toBe(false);
+            expect(result.attachments).toEqual(['smime.p7m']);
+        });
+    });
+
+    it('checks DKIM signatures covering Content-Type against the headers as received', async () => {
+        // Signed with the RFC 8463 example key, over a Content-Type the rebuild replaces.
+        const b64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+        const seed = Uint8Array.from(atob('nWGxne/9WmC6hEr0kuwsxERJxWl7MmkZcDusAxyuf2A='), (c) => c.charCodeAt(0));
+        const pkcs8 = Uint8Array.of(0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06, 0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20, ...seed);
+        const privateKey = await crypto.subtle.importKey('pkcs8', pkcs8, { name: 'Ed25519' }, false, ['sign']);
+        const fields = ['From: Ann <ann@football.example.com>', 'Subject: Hi', 'Content-Type: multipart/alternative;\r\n\tboundary="original"'];
+        const body = '--original\r\nContent-Type: text/plain\r\n\r\nHello\r\n--original--\r\n';
+        const bh = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonicalizeBody(body, 'relaxed'))));
+        const unsigned = `DKIM-Signature: v=1; a=ed25519-sha256; c=relaxed/relaxed; d=football.example.com; s=brisbane; h=from:subject:content-type; bh=${bh}; b=`;
+        const data = fields.map((f) => canonicalizeHeader(f, 'relaxed') + '\r\n').join('') + canonicalizeHeader(unsigned, 'relaxed');
+        const b = b64(await crypto.subtle.sign('Ed25519', privateKey, await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data))));
+        const receivedHeaders = [`${unsigned}${b}`, ...fields, 'MIME-Version: 1.0'].join('\r\n') + '\r\n\r\n';
+
+        const rebuilt = msgToEml(msg({ headers: receivedHeaders, body: 'Hello' }));
+        const key = { publicKey: '11qYAYKxCrfVS/7TyWQHOg7hcvPapiMlrwIaaPcHURo=', keyType: 'ed25519' };
+        const asRebuilt = analyze(rebuilt.source, { bodyRebuilt: true });
+        expect(await verifyDkim(asRebuilt.auth.dkim[0], asRebuilt.dkimHeaders, null, key)).toMatchObject({ signatureOk: false });
+
+        const a = analyze(rebuilt.source, { bodyRebuilt: true, receivedHeaders });
+        expect(a.mime?.type).toBe('text/plain');
+        expect(await verifyDkim(a.auth.dkim[0], a.dkimHeaders, null, key)).toMatchObject({ signatureOk: true });
+    });
+
     it("doesn't hold a rebuilt body against the DKIM signature", async () => {
         const [signature] = summarizeAuth(splitMessage(rfc8463).headers).dkim;
         const result = await verifyDkim(signature, [], null, { publicKey: null, keyType: 'rsa' }, 'Rebuilt from Outlook.');

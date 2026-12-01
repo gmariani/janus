@@ -56,7 +56,7 @@ export async function evaluate(analysis: Analysis, query: CheckQuery, checks: Au
         analysis.auth.dkim.map(async (signature): Promise<LiveDkim> => {
             const key = checks.dkim.find((k) => k.domain === signature.domain && k.selector === signature.selector?.toLowerCase()) ?? null;
             const verification =
-                key?.found && key.publicKey ? await verifyDkim(signature, analysis.message.headers, body, { publicKey: key.publicKey, keyType: key.keyType ?? 'rsa' }, noBody) : null;
+                key?.found && key.publicKey ? await verifyDkim(signature, analysis.dkimHeaders, body, { publicKey: key.publicKey, keyType: key.keyType ?? 'rsa' }, noBody) : null;
             return { signature, key, verification, valid: !!verification?.signatureOk && verification.bodyHashOk !== false };
         }),
     );

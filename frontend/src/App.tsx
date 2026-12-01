@@ -23,7 +23,7 @@ import { useLiveAuth, useNetworkLookup, useRelayLookup } from './useRelayLookup'
 // The pasted source survives a reload of this tab, but never leaves the browser
 // and is gone when the tab is closed.
 const STORAGE_KEY = 'janus:source';
-/** The rest of the LoadedEmail (note, bodyRebuilt), as JSON. */
+/** The rest of the LoadedEmail (note, bodyRebuilt, receivedHeaders), as JSON. */
 const META_KEY = 'janus:meta';
 
 function stored(): string {
@@ -37,7 +37,11 @@ function stored(): string {
 function storedMeta(): Omit<LoadedEmail, 'source'> {
     try {
         const meta = JSON.parse(sessionStorage.getItem(META_KEY) ?? '{}');
-        return { note: typeof meta.note === 'string' ? meta.note : null, bodyRebuilt: meta.bodyRebuilt === true };
+        return {
+            note: typeof meta.note === 'string' ? meta.note : null,
+            bodyRebuilt: meta.bodyRebuilt === true,
+            receivedHeaders: typeof meta.receivedHeaders === 'string' ? meta.receivedHeaders : undefined,
+        };
     } catch {
         return { note: null };
     }
@@ -50,7 +54,7 @@ function store(email: LoadedEmail | null) {
             sessionStorage.removeItem(META_KEY);
         } else if (email.source.length < 2_000_000) {
             sessionStorage.setItem(STORAGE_KEY, email.source);
-            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, bodyRebuilt: email.bodyRebuilt ?? false }));
+            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, bodyRebuilt: email.bodyRebuilt ?? false, receivedHeaders: email.receivedHeaders }));
         }
     } catch {
         // Private mode or storage full: reloading will just start fresh.
@@ -62,9 +66,9 @@ export function App() {
     const [error, setError] = useState<string | null>(null);
 
     const open = (email: LoadedEmail, remember = true) => {
-        const { source, note, bodyRebuilt = false } = email;
+        const { source, note, bodyRebuilt = false, receivedHeaders } = email;
         try {
-            const analysis = analyze(source, { bodyRebuilt });
+            const analysis = analyze(source, { bodyRebuilt, receivedHeaders });
             setState({ analysis, note, source });
             setError(null);
             if (remember) store(email);

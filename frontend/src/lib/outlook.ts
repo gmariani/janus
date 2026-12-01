@@ -2,7 +2,7 @@
 // and attachments in Outlook's own properties. This puts them back together
 // as a MIME message the rest of the analyzer can read.
 import type { FieldsData } from '@kenjiuno/msgreader';
-import { codepageCharset, decodeBytes, encodeBase64 } from './encoding';
+import { codepageCharset, decodeBytes, decodeFile, encodeBase64 } from './encoding';
 import { htmlFromRtf } from './rtf';
 
 /** An opened .msg file. Kept apart from msgreader so this can be tested without one. */
@@ -21,6 +21,8 @@ export interface RebuiltMessage {
     attachments: string[];
     /** Names of attachments Outlook keeps in a form that can't be extracted (OLE objects, links). */
     skipped: string[];
+    /** The body is the original as sent (an S/MIME signed message), not rebuilt. */
+    original: boolean;
 }
 
 interface Entity {
@@ -59,9 +61,51 @@ const TYPES: Record<string, string> = {
 };
 
 export function msgToEml(msg: MsgSource): RebuiltMessage {
-    const result: RebuiltMessage = { source: '', attachments: [], skipped: [] };
+    const result: RebuiltMessage = { source: '', attachments: [], skipped: [], original: false };
+    const signed = signedSource(msg);
+    if (signed) return { ...result, source: signed, original: true };
     result.source = build(msg, { boundaries: 0, result }, 0);
     return result;
+}
+
+/**
+ * A clear-signed S/MIME message, as sent. Outlook stores these (message class
+ * IPM.Note.SMIME.MultipartSigned) with a single smime.p7m attachment holding
+ * the original multipart/signed entity, headers and body, byte for byte.
+ * Opaque-signed and encrypted messages keep only the CMS blob, so they don't qualify.
+ */
+function signedSource(msg: MsgSource): string | null {
+    const { fields } = msg;
+    if (!fields.headers?.trim() || !/^IPM\.Note\.SMIME/i.test(fields.messageClass ?? '')) return null;
+    const attachments = fields.attachments ?? [];
+    if (attachments.length !== 1 || attachments[0].innerMsgContent) return null;
+    let entity: string;
+    try {
+        entity = decodeFile(msg.content(attachments[0]));
+    } catch {
+        return null;
+    }
+    const split = /\r?\n\r?\n/.exec(entity);
+    if (!split) return null;
+    const entityHeaders = entity.slice(0, split.index);
+    const contentType = /^content-type:[ \t]*multipart\/signed\b.*(?:\r?\n[ \t].*)*/im.exec(entityHeaders);
+    if (!contentType) return null;
+
+    // Keep the received headers verbatim when their Content-Type is the one that
+    // came with this body, so a DKIM signature covering it still verifies.
+    // Otherwise swap in the entity's own body headers.
+    const received = fields.headers.replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+    const boundary = boundaryOf(contentType[0]);
+    const receivedType = /^content-type:.*(?:\n[ \t].*)*/im.exec(received);
+    const keep = !!boundary && !!receivedType && boundaryOf(receivedType[0]) === boundary;
+    const headers = keep ? received.split('\n') : [...originalHeaders(received), ...entityHeaders.replace(/\r\n?/g, '\n').split('\n').filter((line) => line.trim())];
+    if (!headers.some((h) => /^mime-version:/i.test(h))) headers.push('MIME-Version: 1.0');
+    return `${headers.join('\n')}\n\n${entity.slice(split.index + split[0].length)}`;
+}
+
+function boundaryOf(contentType: string): string | null {
+    const match = /boundary\s*=\s*(?:"([^"]*)"|([^\s;]+))/i.exec(contentType);
+    return match ? (match[1] ?? match[2]) : null;
 }
 
 interface Context {
@@ -166,9 +210,10 @@ function attachmentPart(msg: MsgSource, attachment: FieldsData, inline: boolean,
 
     if (attachment.innerMsgContent && depth < MAX_DEPTH) {
         try {
+            const inner = msg.open(bytes);
             return {
                 headers: ['Content-Type: message/rfc822', 'Content-Transfer-Encoding: 8bit', `Content-Disposition: attachment; ${param('filename', `${name}.eml`)}`],
-                body: build(msg.open(bytes), context, depth + 1),
+                body: signedSource(inner) ?? build(inner, context, depth + 1),
             };
         } catch {
             // An attached item msgreader can't open: offer it as the .msg it is.
