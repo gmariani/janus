@@ -50,9 +50,7 @@ export function InputPanel({ initial, error, onAnalyze }: { initial: string; err
                     onDragLeave={() => setDragging(false)}
                     onDrop={drop}
                 >
-                    <h1 className="display-4 bd-title mb-3">
-                        Where did this <em>email</em> come from?
-                    </h1>
+                    <h1 className="display-4 bd-title mb-3">.janus</h1>
                     <p className="lead text-body-secondary mb-4">
                         Paste the full source of an email, or drop an <code>.eml</code> or Outlook <code>.msg</code> file. You'll see every server it passed through, whether each link was encrypted, its SPF/DKIM/DMARC results, and what each header means.
                     </p>
