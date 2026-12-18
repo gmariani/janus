@@ -66,7 +66,7 @@ Check: the page loads, "Try an example" shows a route, and `…/app/bootstrap.ph
 
 ## Development
 
-In `.env` set `APP_ENV=development` and `VITE_DEV_SERVER=http://localhost:5173`, then run `npm run serve` (PHP on :8000) and `npm run dev` (Vite with hot reload).
+In `.env` set `APP_ENV=development` and `VITE_DEV_SERVER=http://localhost:5174`, then run `npm run serve` (PHP on :8001) and `npm run dev` (Vite with hot reload).
 
 ## Teaching it new headers
 

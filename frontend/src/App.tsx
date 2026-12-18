@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Alert, Nav, Spinner, Tab } from 'react-bootstrap';
+import { Alert, Button, Nav, Spinner, Tab } from 'react-bootstrap';
 import { InputPanel } from './components/InputPanel';
 import { LookupContext } from './components/links';
 import { Highlighted } from './components/Lookalikes';
@@ -23,7 +23,7 @@ import { useLiveAuth, useNetworkLookup, useRelayLookup } from './useRelayLookup'
 // The pasted source survives a reload of this tab, but never leaves the browser
 // and is gone when the tab is closed.
 const STORAGE_KEY = 'janus:source';
-/** The rest of the LoadedEmail (note, bodyRebuilt, receivedHeaders), as JSON. */
+/** The rest of the LoadedEmail (note, bodyRebuilt, receivedHeaders, repair), as JSON. */
 const META_KEY = 'janus:meta';
 
 function stored(): string {
@@ -41,6 +41,7 @@ function storedMeta(): Omit<LoadedEmail, 'source'> {
             note: typeof meta.note === 'string' ? meta.note : null,
             bodyRebuilt: meta.bodyRebuilt === true,
             receivedHeaders: typeof meta.receivedHeaders === 'string' ? meta.receivedHeaders : undefined,
+            repair: meta.repair === true,
         };
     } catch {
         return { note: null };
@@ -54,7 +55,7 @@ function store(email: LoadedEmail | null) {
             sessionStorage.removeItem(META_KEY);
         } else if (email.source.length < 2_000_000) {
             sessionStorage.setItem(STORAGE_KEY, email.source);
-            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, bodyRebuilt: email.bodyRebuilt ?? false, receivedHeaders: email.receivedHeaders }));
+            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, bodyRebuilt: email.bodyRebuilt ?? false, receivedHeaders: email.receivedHeaders, repair: email.repair ?? false }));
         }
     } catch {
         // Private mode or storage full: reloading will just start fresh.
@@ -62,14 +63,14 @@ function store(email: LoadedEmail | null) {
 }
 
 export function App() {
-    const [state, setState] = useState<{ analysis: Analysis; note: string | null; source: string } | null>(null);
+    const [state, setState] = useState<{ analysis: Analysis; email: LoadedEmail } | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const open = (email: LoadedEmail, remember = true) => {
-        const { source, note, bodyRebuilt = false, receivedHeaders } = email;
+        const { source, bodyRebuilt = false, receivedHeaders, repair = false } = email;
         try {
-            const analysis = analyze(source, { bodyRebuilt, receivedHeaders });
-            setState({ analysis, note, source });
+            const analysis = analyze(source, { bodyRebuilt, receivedHeaders, repair });
+            setState({ analysis, email });
             setError(null);
             if (remember) store(email);
             window.scrollTo(0, 0);
@@ -100,7 +101,16 @@ export function App() {
     return (
         <>
             <TopBar onNew={state ? reset : undefined} />
-            {state ? <Results key={state.source} analysis={state.analysis} note={state.note} onOpen={(source) => open({ source, note: 'An email that was attached to the previous one.', bodyRebuilt: state.analysis.bodyRebuilt })} /> : <InputPanel initial={stored()} error={error} onAnalyze={(email) => open(email)} />}
+            {state ? (
+                <Results
+                    key={`${state.email.repair ? 'repaired:' : ''}${state.email.source}`}
+                    analysis={state.analysis}
+                    note={state.email.note}
+                    onOpen={(source) => open({ source, note: 'An email that was attached to the previous one.', bodyRebuilt: state.analysis.bodyRebuilt })}
+                    onRepair={(repair) => open({ ...state.email, repair })}
+                />
+            ) : ( <InputPanel initial={stored()} error={error} onAnalyze={(email) => open(email)} />
+            )}
         </>
     );
 }
@@ -113,7 +123,7 @@ function initialTab(): TabKey {
     return (TABS as readonly string[]).includes(hash) ? (hash as TabKey) : 'summary';
 }
 
-function Results({ analysis, note, onOpen }: { analysis: Analysis; note: string | null; onOpen: (source: string) => void }) {
+function Results({ analysis, note, onOpen, onRepair }: { analysis: Analysis; note: string | null; onOpen: (source: string) => void; onRepair: (repair: boolean) => void }) {
     const [tab, setTab] = useState<TabKey>(initialTab);
     const { lookup, retry } = useRelayLookup(analysis.route);
     const networkIps = useMemo(() => networkTargets(analysis), [analysis]);
@@ -184,6 +194,7 @@ function Results({ analysis, note, onOpen }: { analysis: Analysis; note: string 
                                     {note}
                                 </Alert>
                             )}
+                            <FoldingNotice message={analysis.message} onRepair={onRepair} />
                             {lookup.status === 'error' && tab !== 'route' && (
                                 <Alert variant="warning" className="py-2 small mt-3 mb-0">
                                     Couldn't locate the servers: {lookup.error}
@@ -227,5 +238,37 @@ function Results({ analysis, note, onOpen }: { analysis: Analysis; note: string 
                 </Tab.Container>
             </main>
         </LookupContext.Provider>
+    );
+}
+
+/**
+ * Header lines that lost their indentation (copying from a web page strips it) are left out as
+ * received; this offers to read the email again with them joined to the header above.
+ */
+function FoldingNotice({ message, onRepair }: { message: Analysis['message']; onRepair: (repair: boolean) => void }) {
+    const count = message.misfolded;
+    if (message.repaired) {
+        return (
+            <Alert variant="secondary" className="py-2 mt-3 mb-0 d-flex flex-wrap align-items-center gap-2">
+                <span className="me-auto">
+                    Read in compatibility mode: {count} unindented header line{count === 1 ? ' was' : 's were'} joined to the header above. Some headers may still be split or joined wrongly.
+                </span>
+                <Button size="sm" variant="outline-secondary" onClick={() => onRepair(false)}>
+                    Read as received
+                </Button>
+            </Alert>
+        );
+    }
+    if (count === 0) return null;
+    return (
+        <Alert variant="warning" className="py-2 mt-3 mb-0 d-flex flex-wrap align-items-center gap-2">
+            <span className="me-auto">
+                {count} line{count === 1 ? '' : 's'} in the headers {count === 1 ? "isn't" : "aren't"} indented, so some headers are cut short or split. Long headers continue on lines that start with a space;
+                copying from a web page often removes it. Saving the original as an .eml file avoids this.
+            </span>
+            <Button size="sm" variant="warning" onClick={() => onRepair(true)}>
+                Read in compatibility mode
+            </Button>
+        </Alert>
     );
 }

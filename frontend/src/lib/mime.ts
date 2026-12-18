@@ -69,7 +69,7 @@ export interface MimePart {
 const MAX_DEPTH = 12;
 const MAX_TEXT = 512 * 1024;
 
-export function parseMime(headers: HeaderField[], body: string, path = '', depth = 0): MimePart {
+export function parseMime(headers: HeaderField[], body: string, path = '', depth = 0, repair = false): MimePart {
     const contentType = parseContentType(findHeader(headers, 'content-type')?.value);
     const disposition = findHeader(headers, 'content-disposition');
     const dispositionType = disposition ? parseContentType(disposition.value, 'attachment') : null;
@@ -94,8 +94,8 @@ export function parseMime(headers: HeaderField[], body: string, path = '', depth
 
     if (contentType.type.startsWith('multipart/') && contentType.params.boundary && depth < MAX_DEPTH) {
         part.children = splitMultipart(body, contentType.params.boundary).map((chunk, i) => {
-            const inner = splitMessage(chunk, { strict: false });
-            return parseMime(inner.headers, inner.hasBody || inner.headers.length ? inner.body : chunk, path ? `${path}.${i + 1}` : `${i + 1}`, depth + 1);
+            const inner = splitMessage(chunk, { strict: false, repair });
+            return parseMime(inner.headers, inner.hasBody || inner.headers.length ? inner.body : chunk, path ? `${path}.${i + 1}` : `${i + 1}`, depth + 1, repair);
         });
         part.size = part.children.reduce((sum, c) => sum + c.size, 0);
         return part;

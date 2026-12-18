@@ -13,7 +13,7 @@ import { sesTimestamp } from './explain/amazon';
 import { decodeSpamcause } from './explain/spam';
 import { decodeThreadIndex } from './explain/standard';
 import { formatInZone, formatUtc } from './format';
-import { NotAnEmailError, splitMessage } from './message';
+import { findHeader, NotAnEmailError, splitMessage } from './message';
 import { decodeTracking, leafParts, unwrapLink } from './mime';
 import { msgToEml, type MsgSource } from './outlook';
 import { htmlFromRtf } from './rtf';
@@ -495,6 +495,48 @@ describe('message parsing', () => {
         const m = splitMessage('Subject: one\n\ttwo\nFrom: a@b.c\n');
         expect(m.headers.map((h) => h.value)).toEqual(['one two', 'a@b.c']);
         expect(m.hasBody).toBe(false);
+    });
+
+    describe('headers whose folding was flattened when copied', () => {
+        const flat = [
+            'X-Envelope-From:',
+            '<bounces@sendgrid.net>',
+            'Received: from s.outbound-mail.sendgrid.net (s.outbound-mail.sendgrid.net [159.183.229.125])',
+            '(using TLSv1.2 with cipher ECDHE-RSA-AES128-GCM-SHA256 (128/128 bits))',
+            'by spamwall.example.com (SpamWall) with ESMTPS id 108839B3935D',
+            'for <accounting@example.com>; Thu, 17 Dec 2026 17:44:43 -0500 (EST)',
+            'DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=sendgrid.net;',
+            'h=from:subject:date:mime-version:reply-to:to:content-type:cc:',
+            'content-type:date:from:subject:to;',
+            's=smtpapi; t=1797547481;',
+            'Subject: Invoice',
+            'Content-Type: text/plain',
+            '',
+            'Body',
+        ].join('\n');
+
+        it('leaves unindented lines out by default, and counts them', () => {
+            const m = splitMessage(flat);
+            expect(m.repaired).toBe(false);
+            expect(m.misfolded).toBe(6);
+            expect(findHeader(m.headers, 'received')?.value).toBe('from s.outbound-mail.sendgrid.net (s.outbound-mail.sendgrid.net [159.183.229.125])');
+            expect(m.warnings[0]).toContain('5 lines in the headers are neither a header nor indented');
+        });
+
+        it('joins them to the header above in compatibility mode', () => {
+            const m = splitMessage(flat, { repair: true });
+            expect(m.repaired).toBe(true);
+            expect(m.misfolded).toBe(7);
+            expect(m.headers.map((h) => h.name)).toEqual(['X-Envelope-From', 'Received', 'DKIM-Signature', 'Subject', 'Content-Type']);
+            expect(findHeader(m.headers, 'x-envelope-from')?.value).toBe('<bounces@sendgrid.net>');
+            expect(findHeader(m.headers, 'received')?.value).toContain('by spamwall.example.com (SpamWall) with ESMTPS id 108839B3935D for <accounting@example.com>;');
+            expect(findHeader(m.headers, 'dkim-signature')?.value).toContain('cc: content-type:date:from:subject:to; s=smtpapi;');
+            expect(findHeader(m.headers, 'content-type')?.value).toBe('text/plain');
+        });
+
+        it('finds nothing to repair in a properly folded message', () => {
+            expect(splitMessage('Subject: one\n\ttwo\nTo: a@b.c,\n d@e.f\nFrom: a@b.c\n').misfolded).toBe(0);
+        });
     });
 
     it('rejects text that is not an email', () => {

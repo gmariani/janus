@@ -26,13 +26,14 @@ export interface Analysis {
 }
 
 /** Everything the page shows, worked out from the message source alone (no network). */
-export function analyze(source: string, { bodyRebuilt = false, receivedHeaders }: { bodyRebuilt?: boolean; receivedHeaders?: string } = {}): Analysis {
-    const message = splitMessage(source);
+/** `repair`: read a source whose header folding was flattened (see splitMessage). */
+export function analyze(source: string, { bodyRebuilt = false, receivedHeaders, repair = false }: { bodyRebuilt?: boolean; receivedHeaders?: string; repair?: boolean } = {}): Analysis {
+    const message = splitMessage(source, { repair });
     const { headers } = message;
     let dkimHeaders = headers;
     if (receivedHeaders?.trim()) {
         try {
-            dkimHeaders = splitMessage(receivedHeaders).headers;
+            dkimHeaders = splitMessage(receivedHeaders, { repair }).headers;
         } catch {
             // Unreadable on its own: fall back to the message's headers.
         }
@@ -52,7 +53,7 @@ export function analyze(source: string, { bodyRebuilt = false, receivedHeaders }
         auth,
         services,
         headers: explainHeaders(context, services),
-        mime: message.hasBody && message.body.trim() ? parseMime(headers, message.body) : null,
+        mime: message.hasBody && message.body.trim() ? parseMime(headers, message.body, '', 0, repair) : null,
         handoff,
         bodyRebuilt,
         dkimHeaders,

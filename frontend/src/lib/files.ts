@@ -13,6 +13,8 @@ export interface LoadedEmail {
      * against these, since they often cover Content-Type.
      */
     receivedHeaders?: string;
+    /** Read in compatibility mode: unindented header lines joined to the header above (see splitMessage). */
+    repair?: boolean;
 }
 
 /** Outlook .msg files are OLE compound documents: they start with D0 CF 11 E0. */
