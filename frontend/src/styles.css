@@ -273,6 +273,57 @@ html {
     }
 }
 
+/*
+ * The ad's row above the footer. The ad and a dashed outline the size of the
+ * usual one share a grid cell; index.php drops --empty, and with it the
+ * outline, once an ad fills. Blocked or unfilled, the outline stays.
+ */
+.frame-slot {
+    flex: none;
+    display: grid;
+    padding: 1.25rem 2.5rem;
+    border-top: 1px solid var(--bp-rule);
+}
+
+.frame-slot > * {
+    grid-area: 1 / 1;
+}
+
+.frame-slot-outline {
+    display: none;
+}
+
+.frame-slot--empty .frame-slot-outline {
+    display: grid;
+    place-items: center;
+    height: 280px;
+    border: 1px dashed var(--bp-rule-strong);
+    color: rgba(var(--bp-line-rgb), 0.3);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+/* While an ad loads, it draws over the outline; unstretched, so AdSense sizes it as before. */
+.frame-slot ins.adsbygoogle {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+}
+
+/* No ad to show (AdSense's own advice): collapse it and leave the outline. */
+.frame-slot ins.adsbygoogle[data-ad-status="unfilled"] {
+    display: none !important;
+}
+
+@media (max-width: 767.98px) {
+    .frame-slot {
+        padding-inline: 1rem;
+    }
+}
+
 /* What the footer says about privacy and the data: plain sentences above its last row. */
 .footer-notes {
     flex: none;

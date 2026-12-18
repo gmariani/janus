@@ -38,6 +38,11 @@ header('X-Frame-Options: SAMEORIGIN');
 
 $e = static fn (?string $value): string => htmlspecialchars((string) $value, ENT_QUOTES);
 $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCityDb), 'dbip');
+// The ad unit is mariani.life's own: copies of the site elsewhere (and local development) show none.
+$showAd = in_array(strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]), ['mariani.life', 'www.mariani.life'], true);
+// Written by `npm run build` (vite.config.ts); absent while developing against the Vite dev server.
+$builtFile = __DIR__ . '/build/built.txt';
+$builtOn = is_file($builtFile) ? trim((string) file_get_contents($builtFile)) : null;
 ?>
 <!doctype html>
 <html lang="en" data-bs-theme="dark">
@@ -76,6 +81,41 @@ $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCit
 <body class="page">
     <div id="root"></div>
 
+    <?php if ($showAd) { ?>
+    <!--
+        The ad's place, drawn as a dashed outline until an ad fills it (blocked or
+        unfilled ads leave the outline). The outline is its own element, sharing a grid
+        cell with the ad, because AdSense writes min-height: 0 !important onto the ad's
+        containers. The class names avoid the word "ad" so blockers' element-hiding
+        rules don't remove the outline too.
+    -->
+    <div class="frame frame-slot frame-slot--empty" id="frame-slot">
+        <div class="frame-slot-outline" aria-hidden="true">Ad space</div>
+        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4393629565174725" crossorigin="anonymous"></script>
+        <!-- DNS Lookup Footer -->
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4393629565174725" data-ad-slot="4188568892" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <script>
+            (adsbygoogle = window.adsbygoogle || []).push({});
+            (function() {
+                var slot = document.getElementById('frame-slot');
+                var ins = slot.querySelector('ins');
+                var check = function() {
+                    if (ins.getAttribute('data-ad-status') === 'filled' && ins.offsetHeight > 0) {
+                        slot.classList.remove('frame-slot--empty');
+                        observer.disconnect();
+                    }
+                };
+                var observer = new MutationObserver(check);
+                observer.observe(ins, {
+                    attributes: true,
+                    attributeFilter: ['data-ad-status']
+                });
+                check();
+            })();
+        </script>
+    </div>
+    <?php } ?>
+
     <!-- The frame's last rows, as on the other utilities: what's sent where, then who made it. -->
     <div class="frame footer-notes">
         <p>
@@ -85,14 +125,17 @@ $usesDbIp = is_file($config->geoCityDb) && str_contains(basename($config->geoCit
         <p>
             Headers describe what each server <em>said</em> happened. Everything below the first server you trust can be forged by the sender.
         </p>
+        <?php if ($config->ipinfoToken || $usesDbIp) { ?>
+            <p>
+                <?php if ($config->ipinfoToken) { ?>IP data powered by <a href="https://ipinfo.io" target="_blank" rel="noopener">IPinfo</a><?= $usesDbIp ? ' and ' : '.' ?><?php } ?>
+                <?php if ($usesDbIp) { ?><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>.<?php } ?>
+            </p>
+        <?php } ?>
     </div>
     <footer class="frame frame-footer">
         <span>© <?= date('Y') ?> Gabriel Mariani</span>
-        <?php if ($config->ipinfoToken || $usesDbIp) { ?>
-            <span>
-                <?php if ($config->ipinfoToken) { ?>IP data powered by <a href="https://ipinfo.io" target="_blank" rel="noopener">IPinfo</a><?= $usesDbIp ? ' and ' : '' ?><?php } ?>
-                <?php if ($usesDbIp) { ?><a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a><?php } ?>
-            </span>
+        <?php if ($builtOn) { ?>
+            <span>Last built on: <?= $e($builtOn) ?></span>
         <?php } ?>
     </footer>
 </body>

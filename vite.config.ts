@@ -1,11 +1,24 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+
+/** When the site was built, as the footer shows it: 2-November-2026 (as on .chimera). */
+const built = new Date();
+const BUILD_DATE = `${built.getDate()}-${built.toLocaleString('en-US', { month: 'long' })}-${built.getFullYear()}`;
+
+/** Writes build/built.txt, which index.php reads for the footer's "Last built on". */
+const buildDate = (): Plugin => ({
+    name: 'janus-build-date',
+    apply: 'build',
+    generateBundle() {
+        this.emitFile({ type: 'asset', fileName: 'built.txt', source: BUILD_DATE });
+    },
+});
 
 // index.php is the HTML page; Vite only bundles the script it loads.
 // Development: `npm run serve` (PHP on :8000) + `npm run dev` (Vite on :5173),
 // with APP_ENV=development and VITE_DEV_SERVER=http://localhost:5173 in .env.
 export default defineConfig({
-    plugins: [react()],
+    plugins: [react(), buildDate()],
     resolve: {
         // msgreader's iconv-lite needs Node's Buffer; the browser's TextDecoder does the same job.
         // A full path: the dev server's dependency pre-bundling reads a leading "/" as the disk's root, not the project's.
