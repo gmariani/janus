@@ -30,6 +30,7 @@ $boot = [
     'api' => $base . 'api.php',
     'mapsKey' => $config->googleMapsKey,
     'inspectorUrl' => $config->domainInspectorUrl,
+    'chimeraUrl' => $config->chimeraUrl,
 ];
 
 header('X-Content-Type-Options: nosniff');

@@ -21,7 +21,7 @@ The email is parsed **in the browser** and never uploaded. Only the relay IP add
 index.php  api.php   web entry points (page shell, JSON API)
 app/                 server code (namespace Janus\), bootstrap.php, vendor/ and bin/. Not web-accessible.
   Relays/            what api.php does: validate the request, resolve, reverse-resolve, geolocate
-  Http/ Geo/ Dns/    API + abuse guard, geolocation, parallel DNS client (shared design with Domain Inspector)
+  Http/ Geo/ Dns/    API + abuse guard, geolocation, parallel DNS client (shared design with .tycho)
   Checks/            live checks: SPF evaluation (RFC 7208), DKIM keys, DMARC record, rDNS/HELO/MX
   Rdap/              network owner + abuse contact for an IP, from its Regional Internet Registry
   bin/locate.php     run a lookup from the CLI: php app/bin/locate.php 54.240.11.162 mx.google.com
@@ -57,7 +57,7 @@ First deploy only:
 
 1. Create `.env` next to `index.php` from `.env-sample`; fill in at least `GOOGLE_MAPS`, `IP_INFO` and `APP_URL`. Behind Cloudflare, also set `CLIENT_IP_HEADER=CF-Connecting-IP`.
 2. Make sure `storage/` is writable by PHP.
-3. Add the monthly GeoIP cron job (or point `GEOIP_CITY_DB` / `GEOIP_ASN_DB` at the Domain Inspector's copies to share them):
+3. Add the monthly GeoIP cron job (or point `GEOIP_CITY_DB` / `GEOIP_ASN_DB` at .tycho's copies to share them):
    ```
    0 4 3 * * /usr/local/bin/php /home/<user>/public_html/janus/app/bin/update-geoip.php > /dev/null
    ```
@@ -83,4 +83,4 @@ composer test    # PHP: request validation, IP helpers
 
 ## API protection
 
-Same scheme as the Domain Inspector: `index.php` issues an HMAC token bound to a random secret in the visitor's session; `api.php` only accepts same-origin POSTs carrying it, and rate-limits per IP and per token. See `.env-sample`.
+Same scheme as .tycho: `index.php` issues an HMAC token bound to a random secret in the visitor's session; `api.php` only accepts same-origin POSTs carrying it, and rate-limits per IP and per token. See `.env-sample`.

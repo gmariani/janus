@@ -13,14 +13,14 @@ export function useLookup(): LookupState {
     return useContext(LookupContext);
 }
 
-/** A domain, linked to the Domain Inspector when one is configured. */
+/** A domain, linked to .tycho when one is configured. */
 export function DomainLink({ domain, children }: { domain: string | null | undefined; children?: ReactNode }) {
     const clean = domain?.toLowerCase().replace(/\.$/, '');
     const href = inspectorLink(clean);
     const text = children ?? (domain ? <Marked text={domain} /> : domain);
     if (!href) return <>{text}</>;
     return (
-        <a href={href} target="_blank" rel="noopener" className="domain-link" title={`Look up ${clean} in Domain Inspector`}>
+        <a href={href} target="_blank" rel="noopener" className="domain-link" title={`Look up ${clean} in .tycho`}>
             {text}
         </a>
     );

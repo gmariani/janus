@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Nav } from 'react-bootstrap';
+import { boot } from '../api';
 import { DomainLink, UrlText, VirusTotalLink } from '../components/links';
 import { CodeBlock, HelpButton, Muted, SectionTitle } from '../components/ui';
 import type { Analysis } from '../lib/analyze';
+import { chimeraAddress, openInChimera } from '../lib/chimera';
 import { formatBytes } from '../lib/format';
 import { decodeTransfer, findLinks, isAttachment, leafParts, type MimePart } from '../lib/mime';
 
@@ -14,6 +16,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
     }
     const leaves = leafParts(root);
     const attachments = leaves.filter(isAttachment);
+    const chimera = chimeraAddress(boot.chimeraUrl, location.href);
     const html = leaves.find((p) => p.type === 'text/html' && p.text !== null && !isAttachment(p));
     const plain = leaves.find((p) => p.type === 'text/plain' && p.text !== null && !isAttachment(p));
 
@@ -54,6 +57,11 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                                             {part.message !== null && (
                                                 <Button size="sm" variant="outline-light" className="me-2" onClick={() => onOpenAttached(part.message as string)}>
                                                     Analyze this email
+                                                </Button>
+                                            )}
+                                            {chimera && (
+                                                <Button size="sm" variant="outline-light" className="me-2" onClick={() => openInChimera(chimera, attachmentFile(part))}>
+                                                    Open in .chimera
                                                 </Button>
                                             )}
                                             <Button size="sm" variant="outline-light" onClick={() => download(part)}>
@@ -224,13 +232,19 @@ function riskyName(name: string | null): boolean {
     return !!name && RISKY.test(name.trim());
 }
 
-function download(part: MimePart) {
+/** The attachment decoded, under a name that's safe to save it as. */
+function attachmentFile(part: MimePart): File {
     const bytes = decodeTransfer(part.body, part.encoding);
-    const blob = new Blob([bytes as BlobPart], { type: 'application/octet-stream' });
-    const url = URL.createObjectURL(blob);
+    const name = (part.filename ?? `part-${part.path || 'body'}`).replace(/[\\/:*?"<>|]/g, '_');
+    return new File([bytes as BlobPart], name, { type: 'application/octet-stream' });
+}
+
+function download(part: MimePart) {
+    const file = attachmentFile(part);
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = (part.filename ?? `part-${part.path || 'body'}`).replace(/[\\/:*?"<>|]/g, '_');
+    a.download = file.name;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

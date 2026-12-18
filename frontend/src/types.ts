@@ -6,8 +6,10 @@ export interface BootConfig {
     base: string;
     api: string;
     mapsKey: string;
-    /** Domain Inspector base URL; the domain is appended. Empty: don't link. */
+    /** .tycho base URL; the domain is appended. Empty: don't link. */
     inspectorUrl: string;
+    /** .chimera's address, for opening attachments in it; empty when it isn't offered. */
+    chimeraUrl: string;
 }
 
 export interface GeoLocation {

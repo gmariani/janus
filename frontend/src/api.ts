@@ -12,6 +12,7 @@ export const boot: BootConfig = window.__EMAIL_ANALYZER__ ?? {
     api: 'api.php',
     mapsKey: '',
     inspectorUrl: '',
+    chimeraUrl: '',
 };
 
 export class ApiError extends Error {}
@@ -73,7 +74,7 @@ export function runChecks(checks: CheckQuery, signal: AbortSignal): Promise<Auth
     return post<AuthChecks>({ checks }, signal);
 }
 
-/** Link to the Domain Inspector for a domain, or null when it isn't configured. */
+/** Link to .tycho for a domain, or null when it isn't configured. */
 export function inspectorLink(domain: string | null | undefined): string | null {
     if (!boot.inspectorUrl || !domain || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(domain)) return null;
     return `${boot.inspectorUrl.replace(/\/?$/, '/')}${encodeURIComponent(domain.toLowerCase())}/`;

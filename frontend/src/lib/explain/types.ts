@@ -18,7 +18,7 @@ export interface Fact {
     mono?: boolean;
     /** A part of the line above (e.g. one property of a DKIM result), shown indented. */
     sub?: boolean;
-    /** Render the value as a link to the Domain Inspector / map. */
+    /** Render the value as a link to .tycho / map. */
     kind?: 'domain' | 'ip' | 'url' | 'email';
 }
 

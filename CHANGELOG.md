@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+### Added
+- Attachments can be opened in .chimera, the file inspector, straight from the Content tab. The file goes from one browser tab to the other and is never uploaded. Set `CHIMERA_URL` to turn it on; .chimera has to be on the same origin.
+
+### Changed
+- Domain links open in .tycho, the Domain Inspector's new name, at its new address (`https://mariani.life/tycho/`).
+
 ## [20261118]
 ### Added
 - turboSMTP (serversmtp.com) is recognised as a sending service: its headers are grouped on the Headers tab, and "Where to report it" points to abuse@serversmtp.com, quoting the account id, relay id and tracking header.

@@ -17,6 +17,7 @@ final class Config
         public readonly string $googleMapsKey,
         public readonly string $googleAnalyticsId,
         public readonly string $domainInspectorUrl,
+        public readonly string $chimeraUrl,
         public readonly string $userAgent,
         public readonly string $geoCityDb,
         public readonly string $geoAsnDb,
@@ -48,7 +49,8 @@ final class Config
             googleMapsKey: $env('GOOGLE_MAPS'),
             googleAnalyticsId: $env('GOOGLE_ANALYTICS'),
             // Set but empty in .env means "don't link"; unset means the default.
-            domainInspectorUrl: array_key_exists('DOMAIN_INSPECTOR_URL', $_ENV) ? (string) $_ENV['DOMAIN_INSPECTOR_URL'] : 'https://mariani.life/projects/dns/',
+            domainInspectorUrl: array_key_exists('DOMAIN_INSPECTOR_URL', $_ENV) ? (string) $_ENV['DOMAIN_INSPECTOR_URL'] : 'https://mariani.life/tycho/',
+            chimeraUrl: $env('CHIMERA_URL'),
             userAgent: "Janus/1.0 (+{$appUrl})",
             geoCityDb: $env('GEOIP_CITY_DB', $storage . '/geoip/dbip-city-lite.mmdb'),
             geoAsnDb: $env('GEOIP_ASN_DB', $storage . '/geoip/dbip-asn-lite.mmdb'),
