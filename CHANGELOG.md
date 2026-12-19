@@ -4,9 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## 20261218
 ### Added
 - Attachments can be opened in .chimera, the file inspector, straight from the Content tab. The file goes from one browser tab to the other and is never uploaded. Set `CHIMERA_URL` to turn it on; .chimera has to be on the same origin.
+- Mail sent through a Google Group or mailing list is explained on the Summary tab: who wrote to the group, each group it went through (from `X-BeenThere`) and when, and who received it. It points out a Reply-To that was added on the way, a recipient who isn't in To or Cc, groups inside groups and long waits. "Where to report it" adds whoever runs the group.
+- Headers: `X-BeenThere`, `Mailing-list`, `X-Google-Group-Id` and `X-Spam-Checked-In-Group` are explained, and Reply-To says when it was added on the way.
 
 ### Changed
 - Domain links open in .tycho, the Domain Inspector's new name, at its new address (`https://mariani.life/tycho/`).

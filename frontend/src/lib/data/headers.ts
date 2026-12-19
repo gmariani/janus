@@ -166,6 +166,10 @@ export const HEADERS: Record<string, HeaderInfo> = {
     // ------------------------------------------------- Lists & bulk
     'list-unsubscribe': h('List-Unsubscribe', 'list', 'How to unsubscribe (a mailto: address and/or web link). Mail apps show an "Unsubscribe" button from it. Bulk senders to Gmail and Yahoo must include it.', 'RFC 2369'),
     'list-unsubscribe-post': h('List-Unsubscribe-Post', 'list', '"List-Unsubscribe=One-Click" means the web link unsubscribes with a single POST, no confirmation page.', 'RFC 8058'),
+    'x-beenthere': h('X-BeenThere', 'list', "A group or mailing list the message went through. Each adds its own address, so it can tell when a message comes back to it and stop a loop. Google Groups and Mailman add it; with several, the top one is the last."),
+    'mailing-list': h('Mailing-list', 'list', 'The group that sent the message to its members, and the address of its owners (Google Groups).'),
+    'x-google-group-id': h('X-Google-Group-Id', 'list', "Google's number for the group that sent this. Quote it when reporting the group to Google."),
+    'x-spam-checked-in-group': h('X-Spam-Checked-In-Group', 'list', 'The Google Group whose spam check the message went through.'),
     'list-id': h('List-Id', 'list', 'Identifies the mailing list, for filtering.', 'RFC 2919'),
     'list-post': h('List-Post', 'list', 'How to post to the list.', 'RFC 2369'),
     'list-help': h('List-Help', 'list', 'Where to get help with the list.', 'RFC 2369'),

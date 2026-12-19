@@ -1,5 +1,6 @@
 import { useMemo, type ReactNode } from 'react';
 import { Alert } from 'react-bootstrap';
+import { GroupMailSection } from '../components/GroupMail';
 import { GoogleMap, type MapMarker } from '../components/GoogleMap';
 import { EmailLink, useLookup } from '../components/links';
 import { RouteFlow } from '../components/RouteFlow';
@@ -96,6 +97,8 @@ export function SummaryTab({
                     </div>
                 </div>
             </section>
+
+            <GroupMailSection analysis={analysis} />
 
             <SectionTitle>
                 Route <HelpButton>The simplified path, from the first server on record to the mailbox. See the Route tab for each hop's details.</HelpButton>

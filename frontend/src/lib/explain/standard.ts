@@ -3,6 +3,7 @@ import { aligned, parseAuthResults, parseDkimSignature, parseReceivedSpf, parseT
 import { parseDate } from '../date';
 import { decodeBase64 } from '../encoding';
 import { formatUtc, secondsToTime } from '../format';
+import { beenThere, groupAddresses, replyToAdded } from '../groups';
 import { findHeader } from '../message';
 import { parseContentType } from '../mime';
 import { describeProtocol, parseReceived, securityOf } from '../received';
@@ -29,6 +30,9 @@ const addresses: Explainer = (field, { headers }) => {
     const from = parseAddressList(findHeader(headers, 'from')?.decoded ?? '')[0];
     if (field.key === 'reply-to' && from?.domain && list[0].domain && !aligned(from.domain, list[0].domain)) {
         facts.push({ label: 'Note', value: `Replies go to ${list[0].domain}, not the sender's domain (${from.domain}).`, tone: 'warn', hint: 'Normal for help desks and newsletters; a classic sign of phishing when the From address is impersonating someone.' });
+    }
+    if (field.key === 'reply-to' && replyToAdded(headers)) {
+        facts.push({ label: 'Origin', value: "Added on the way: the sender's message didn't have it.", tone: 'warn', hint: 'The same server signed the message when it arrived, without a Reply-To, and again later, with one. Groups can add their own; check that the address is one you expect.' });
     }
     if (field.key === 'from' && list[0].name && /@/.test(list[0].name)) {
         const shown = domainOf(list[0].name);
@@ -391,6 +395,17 @@ const AUTO_SUBMITTED: Record<string, string> = {
 
 const autoSubmitted: Explainer = (field) => ({ summary: AUTO_SUBMITTED[field.value.trim().toLowerCase().split(';')[0]], facts: [] });
 
+const beenThereFacts: Explainer = (field, { headers }) => {
+    const address = beenThere(field);
+    if (!address) return null;
+    const groups = groupAddresses(headers);
+    const place = groups.findIndex((g) => g.toLowerCase() === address.toLowerCase());
+    return {
+        summary: `It went through the group ${address}${groups.length > 1 ? `, number ${place + 1} of ${groups.length}` : ''}.`,
+        facts: [...fact('Group', address, { kind: 'email' }), ...fact('Check value', /;\s*h="?([^"\s]+)"?/.exec(field.value)?.[1], { mono: true, tone: 'muted', hint: "Google's own; only Google can check it." })],
+    };
+};
+
 const listId: Explainer = (field) => {
     const id = /<([^>]+)>/.exec(field.value)?.[1];
     const name = field.decoded.replace(/<[^>]+>/, '').replace(/^"|"$/g, '').trim();
@@ -473,6 +488,7 @@ export const STANDARD: Record<string, Explainer> = {
     'list-unsubscribe': listUnsubscribe,
     'list-unsubscribe-post': listUnsubscribePost,
     'list-id': listId,
+    'x-beenthere': beenThereFacts,
     precedence,
     'auto-submitted': autoSubmitted,
     'x-mailer': mailer,

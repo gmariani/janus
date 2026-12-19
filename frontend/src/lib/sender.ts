@@ -6,6 +6,7 @@ import type { Tone } from './explain';
 import { hostMatches, SERVICES, type ReportField } from './data/services';
 import { isAttachment, leafParts } from './mime';
 import { formatUtc } from './format';
+import { groupMail } from './groups';
 import { ipScope } from './ip';
 import { findHeader, type HeaderField } from './message';
 import type { Hop } from './route';
@@ -237,6 +238,7 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
     // ------------------------------------------------------------- Targets
     const targets: ReportTarget[] = [];
     const messageId = h('message-id')?.value.trim();
+    const viaGroup = groupMail(analysis);
 
     for (const detected of analysis.services) {
         const s = detected.service;
@@ -253,7 +255,10 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
             who: s.name,
             role: s.kind,
             why:
-                s.kind === 'Mailbox provider'
+                // Google ran the group; the account that wrote to it is elsewhere, unless it's Google's too.
+                viaGroup?.google && s.name.startsWith('Google') && !hostMatches(domainOf(viaGroup.author), s.dkim)
+                    ? `The message was sent to you by a Google Group, ${viaGroup.steps.at(-1)?.address}. Google can look into the group and suspend it.`
+                    : s.kind === 'Mailbox provider'
                     ? `The message was sent from a ${s.name} account. ${s.name} can suspend that account.`
                     : `The message was sent through ${s.name}. They can suspend the customer account that sent it.`,
             email: s.abuse?.email ?? null,
@@ -299,6 +304,21 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
     );
     addNetwork(route.clientIp?.ip, "Sender's internet provider", "The sender's own connection, from the header their mail service added.");
     if (route.originIp !== handoff?.from?.ip) addNetwork(route.originIp, 'Earliest network on record', 'Where the first recorded server says the message came from. Less certain: this part of the headers could be forged.');
+
+    // Through a group: its admins can see who made it, who's in it and where its replies go.
+    const group = viaGroup?.steps.at(-1)?.address;
+    const groupDomain = group ? organizationalDomain(domainOf(group) ?? '') : null;
+    if (group && groupDomain && groupDomain !== 'googlegroups.com') {
+        targets.push({
+            who: `Whoever runs ${groupDomain}`,
+            role: 'Group owner',
+            why: `The group ${group} sent it to you. Their email admin can check who created the group, who added you and where its replies go; if they don't know the group, someone else may have access to their account. Call, or use their website: mail to an address there could go to the same group.`,
+            email: null,
+            url: null,
+            quote: [{ name: 'Group', value: group }, ...(h('x-google-group-id') ? [{ name: 'X-Google-Group-Id', value: h('x-google-group-id')!.value.trim() }] : []), ...(messageId ? [{ name: 'Message-ID', value: messageId }] : [])],
+            source: 'domain',
+        });
+    }
 
     // A service's own domain (gmail.com, amazonses.com) isn't worth a registrar report.
     const servicesOwn = (domain: string) => SERVICES.some((s) => hostMatches(domain, s.dkim) || hostMatches(domain, s.hosts));
