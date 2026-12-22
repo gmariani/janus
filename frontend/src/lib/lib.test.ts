@@ -21,6 +21,7 @@ import { parseReceived, securityOf } from './received';
 import { buildRoute } from './route';
 import { authConflicts, checkQuery, withLive, type LiveAuth } from './liveAuth';
 import { checkText, decodeDomain, findLookalikes } from './lookalike';
+import { hostedBy } from './data/hosting';
 import { networkTargets, originalSender, senderReport } from './sender';
 import { buildStops, lookupTargets } from './stops';
 
@@ -319,6 +320,37 @@ describe('who sent it and where to report it', () => {
         expect(who).toContain('Comcast Cable');
         expect(who).not.toContain('The registrar of gmail.com');
         expect(report.actual.find((i) => i.label === 'Sent through')?.value).toBe('Google (Gmail / Workspace)');
+    });
+
+    it('sends Outlook spam to abuse@microsoft.com, and spam from an Azure server to its forms', () => {
+        const outlook = analyze(
+            [
+                'Received: from mail-x.outbound.protection.outlook.com (mail-x.outbound.protection.outlook.com [40.92.1.1]) by mx.example.org with ESMTPS id 1; Tue, 22 Dec 2026 10:00:00 -0500',
+                'X-MS-Exchange-CrossTenant-id: 84df9e7f-e9f6-40af-b435-aaaaaaaaaaaa',
+                'From: a@outlook.com',
+                'To: b@example.org',
+            ].join('\n'),
+        );
+        const report = senderReport(outlook, { '40.92.1.1': network('abuse@microsoft.com', 'Microsoft Corporation') });
+        expect(report.targets[0]).toMatchObject({ who: 'Microsoft (Exchange / Outlook)', email: 'abuse@microsoft.com', url: null });
+        expect(report.targets.filter((t) => t.source === 'registry')).toHaveLength(0);
+
+        const azure = analyze(
+            ['Received: from vm1 (vm1 [20.1.2.3]) by mx.example.org with ESMTP id 1; Tue, 22 Dec 2026 10:00:00 -0500', 'From: a@sender.test', 'To: b@example.org'].join('\n'),
+        );
+        const target = senderReport(azure, { '20.1.2.3': network('abuse@microsoft.com', 'Microsoft Corporation') }).targets.find((t) => t.source === 'registry');
+        expect(target).toMatchObject({ url: 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Spam' });
+        expect(target?.forms?.[0].url).toBe('https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Malware');
+    });
+
+    it('knows pages hosted by Microsoft, for its URL report forms', () => {
+        expect(hostedBy('contoso-my.sharepoint.com')?.name).toBe('Microsoft');
+        expect(hostedBy('evil.z13.web.core.windows.net')?.forms.map((f) => f.url)).toEqual([
+            'https://msrc.microsoft.com/report/abuse?ThreatType=URL&IncidentType=Phishing',
+            'https://msrc.microsoft.com/report/abuse?ThreatType=URL&IncidentType=Malware',
+        ]);
+        expect(hostedBy('nam12.safelinks.protection.outlook.com')).toBeNull();
+        expect(hostedBy('notsharepoint.com')).toBeNull();
     });
 
     it("gives Google's report form what it asks for (From, headers, subject, body), not the Message-ID", () => {
@@ -831,6 +863,13 @@ describe('link redirects', () => {
         expect(unwrapLink('https://urldefense.proofpoint.com/v2/url?u=https-3A__example.com_path-3Fa-3D1&d=DwMF&c=x')).toBe('https://example.com/path?a=1');
         expect(unwrapLink('https://urldefense.com/v3/__https://example.com/login__;!!ABC123$')).toBe('https://example.com/login');
         expect(unwrapLink('https://www.google.com/url?q=https://example.org/&sa=D')).toBe('https://example.org/');
+        expect(unwrapLink('https://secure-web.cisco.com/1fsxLZPSmqao-9uKNWIga951q/https%3A%2F%2Fexample.com%2Flogin%3Fa%3D1')).toBe('https://example.com/login?a=1');
+        // EdgePilot around Cisco Secure Email around the real address
+        expect(
+            unwrapLink(
+                'https://link.edgepilot.com/x/8NsUTjmIfw0Wm4JVSgJnU_g?u=https://secure-web.cisco.com/1fsxLZPSmqao-9uKNWIga951qb23Wu0cCQKAwBPKBtWqynXk1WY90LpyoVJ8VvbHVqOgHdnpzVWECj7UXhOEe2zA9t_rkyeviYwYCI7jkn01VCQoZReus3HBy5wZ63j7LRW8GfuAmzKj5oIA_5qkxYVnzYbKkuiES3yhrVGCtqG1JLpDsDG3YcjdObuSz9vvbTUHkrF5R48BQTo_CxYvbggtvDfiPebRxFGvAQt7UUpkD0O7M7Lb8zTeOyqxiSWbZ4-e4Wl90jMF057uk01GkSM0oA0Gqd66Ix09v1vyoH9ObfZH39bA6rXh0zjaXgRM5/https%253A%252F%252Fbtservers.co.in%252F%252Fwp-admin',
+            ),
+        ).toBe('https://btservers.co.in//wp-admin');
         // Base64 destinations (home-made trackers)
         expect(unwrapLink('https://tjsfqfkheqlibflhwyhy.supabase.co/functions/v1/track/click?s=818f0878-acde-4475-8412-ad0097eea25d&u=aHR0cHM6Ly9zYS1jeWJlci5jb20')).toBe('https://sa-cyber.com');
         expect(unwrapLink('https://tjsfqfkheqlibflhwyhy.supabase.co/functions/v1/track/click?s=818f0878-acde-4475-8412-ad0097eea25d&u=aHR0cHM6Ly9zb3NhYXJ2ZWxvLmNvbQ')).toBe('https://sosaarvelo.com');

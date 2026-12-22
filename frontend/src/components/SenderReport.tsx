@@ -189,9 +189,15 @@ function Target({ target }: { target: ReportTarget }) {
                 {target.url && (
                     <a href={target.url} target="_blank" rel="noopener noreferrer">
                         <i className="bi bi-box-arrow-up-right me-1" />
-                        {target.source === 'domain' ? 'Look up the registrar (ICANN)' : 'Report form'}
+                        {target.source === 'domain' ? 'Look up the registrar (ICANN)' : target.forms?.length ? 'Spam report form' : 'Report form'}
                     </a>
                 )}
+                {target.forms?.map((form) => (
+                    <a key={form.url} href={form.url} target="_blank" rel="noopener noreferrer">
+                        <i className="bi bi-box-arrow-up-right me-1" />
+                        {form.label}
+                    </a>
+                ))}
                 {!target.email && !target.url && <Muted>No abuse contact on record: look on their website.</Muted>}
             </div>
             {target.quote.length > 0 && (

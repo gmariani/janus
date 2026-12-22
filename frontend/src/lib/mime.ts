@@ -247,6 +247,18 @@ function unwrapOnce(url: string): string | null {
             }
         }
     }
+    // Cisco Secure Email: https://secure-web.cisco.com/<token>/https%3A%2F%2Fexample.com%2F (encoded once more when nested)
+    if (parsed.hostname === 'secure-web.cisco.com') {
+        let target = /^https?:\/\/[^/]+\/[^/]+\/(.+)$/i.exec(url)?.[1];
+        for (let i = 0; target && i < 3 && !/^https?:\/\//i.test(target); i++) {
+            try {
+                target = decodeURIComponent(target);
+            } catch {
+                return null;
+            }
+        }
+        if (target && /^https?:\/\/[^/\s]/i.test(target)) return target;
+    }
     // Amazon SES click tracking: https://…awstrack.me/L0/https:%2F%2Fexample.com%2F/2/<id>/<signature>
     if (parsed.hostname.endsWith('.awstrack.me')) {
         const segment = /^\/C?L0\/([^/]+)/.exec(parsed.pathname)?.[1];

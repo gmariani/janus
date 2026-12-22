@@ -228,7 +228,8 @@ export const SERVICES: Service[] = [
         hosts: ['outlook.com', 'office365.com', 'protection.outlook.com', 'outbound.protection.outlook.com', 'hotmail.com', 'microsoft.com'],
         messageIds: ['prod.outlook.com', 'outlook.com', 'hotmail.com'],
         dkim: ['onmicrosoft.com', 'outlook.com', 'hotmail.com'],
-        abuse: { url: 'https://msrc.microsoft.com/report/abuse' },
+        // Outlook accounts; spam or malware from an Azure server goes to the forms in sender.ts
+        abuse: { email: 'abuse@microsoft.com' },
         account: ['x-originating-email', 'x-ms-exchange-crosstenant-id'],
     },
     {

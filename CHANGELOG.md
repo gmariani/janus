@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 20261222
+### Added
+- Links: Cisco Secure Email links (`secure-web.cisco.com/…`) show where they really go, including inside another wrapper such as EdgePilot.
+- Links: a link to a page hosted by Microsoft (SharePoint, OneDrive, Forms, Sway, Azure websites and storage) shows Microsoft's phishing and malware report forms for URLs.
+
+### Changed
+- "Where to report it": spam from an Outlook account goes to abuse@microsoft.com, since Microsoft's general report page doesn't load in some browsers. A Microsoft-owned network (Azure) links to Microsoft's spam and malware forms for IP addresses.
+
 ## 20261218
 ### Added
 - Attachments can be opened in .chimera, the file inspector, straight from the Content tab. The file goes from one browser tab to the other and is never uploaded. Set `CHIMERA_URL` to turn it on; .chimera has to be on the same origin.

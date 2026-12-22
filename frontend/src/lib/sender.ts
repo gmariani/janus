@@ -28,6 +28,8 @@ export interface ReportTarget {
     why: string;
     email: string | null;
     url: string | null;
+    /** More report forms, for other kinds of abuse. */
+    forms?: { label: string; url: string }[];
     /** Identifiers to quote so they can find the account or server; `block` values (headers, body) are many lines, to copy rather than show. */
     quote: { name: string; value: string; block?: boolean }[];
     /** Where the contact came from: our list of services, or the registry, live. */
@@ -49,6 +51,10 @@ export interface SenderReport {
  * Microsoft 365 Enhanced Filtering's record of who really sent it, when the message reached
  * Microsoft through another gateway first: the hand-off hop is then that gateway, not the sender.
  */
+/** Microsoft's forms for abuse from an Azure address (Outlook spam goes to abuse@microsoft.com). */
+export const AZURE_SPAM_FORM = 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Spam';
+export const AZURE_MALWARE_FORM = 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Malware';
+
 export function originalSender(analysis: Analysis): { ip: string | null; domain: string | null } | null {
     return analysis.route.originalSender;
 }
@@ -278,6 +284,13 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
         const net = networks[ip];
         if (!net) return;
         const who = net.organization ?? net.name ?? ip;
+        const microsoft = /\bmicrosoft\b/i.test(`${net.organization ?? ''} ${net.name ?? ''}`);
+        // Outlook's own servers: the Outlook account is the one to report, already listed.
+        const outlook = microsoft ? targets.find((t) => t.who.startsWith('Microsoft') && t.source === 'service') : undefined;
+        if (outlook) {
+            outlook.why += ` (Microsoft also owns the network of ${ip}.)`;
+            return;
+        }
         const existing = targets.find((t) => t.email && net.abuseEmail && t.email.toLowerCase() === net.abuseEmail.toLowerCase());
         if (existing) {
             existing.why += ` (Also the registered abuse contact for ${ip}.)`;
@@ -287,9 +300,10 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
         targets.push({
             who,
             role,
-            why,
+            why: microsoft ? `${why} Microsoft takes reports about Azure servers through its forms.` : why,
             email: net.abuseEmail,
-            url: null,
+            url: microsoft ? AZURE_SPAM_FORM : null,
+            forms: microsoft ? [{ label: 'Malware report form', url: AZURE_MALWARE_FORM }] : undefined,
             quote: [{ name: 'IP address', value: ip }, ...(timeAt(ip) ? [{ name: 'Time (UTC)', value: timeAt(ip) as string }] : []), ...(net.name ? [{ name: 'Network', value: `${net.name}${net.handle ? ` (${net.handle})` : ''}` }] : [])],
             source: 'registry',
         });

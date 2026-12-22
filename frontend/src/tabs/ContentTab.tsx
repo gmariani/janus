@@ -4,6 +4,7 @@ import { boot } from '../api';
 import { DomainLink, UrlText, VirusTotalLink } from '../components/links';
 import { CodeBlock, HelpButton, Muted, SectionTitle } from '../components/ui';
 import type { Analysis } from '../lib/analyze';
+import { hostedBy } from '../lib/data/hosting';
 import { chimeraAddress, openInChimera } from '../lib/chimera';
 import { formatBytes } from '../lib/format';
 import { decodeTransfer, findLinks, isAttachment, leafParts, type MimePart } from '../lib/mime';
@@ -105,6 +106,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                                                     <LinkTarget url={link.target} host={link.targetHost} />
                                                 </div>
                                             )}
+                                            <HostedBy url={link.target ?? link.url} host={link.targetHost ?? link.host} />
                                             {link.decoded && (
                                                 <div className="link-forward mt-2">
                                                     <div className="small text-body-secondary">
@@ -144,6 +146,25 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                 </>
             )}
         </>
+    );
+}
+
+/** A web page on a site that takes abuse reports (SharePoint, Azure…): where to report it. */
+function HostedBy({ url, host }: { url: string; host: string | null }) {
+    const hoster = /^https?:/i.test(url) ? hostedBy(host) : null;
+    if (!hoster) return null;
+    return (
+        <div className="small mt-2">
+            <span className="text-body-secondary">Hosted by {hoster.name}. If it's phishing or malware, report it: </span>
+            {hoster.forms.map((form, i) => (
+                <span key={form.url}>
+                    {i > 0 && ' · '}
+                    <a href={form.url} target="_blank" rel="noopener noreferrer">
+                        {form.label}
+                    </a>
+                </span>
+            ))}
+        </div>
     );
 }
 
