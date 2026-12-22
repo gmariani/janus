@@ -6,7 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## 20261222
 ### Added
-- Links: Cisco Secure Email links (`secure-web.cisco.com/…`) show where they really go, including inside another wrapper such as EdgePilot.
+- Links: Cisco Secure Email links (`secure-web.cisco.com/…`) show where they really go, including inside another wrapper such as EdgePilot. A link inside several wrappers shows each redirect in turn, not just where it lands.
+- Content: images shown inside the message (`cid:` parts) appear in the message preview, and are listed with the attachments so they can be saved or opened in .chimera.
 - Links: a link to a page hosted by Microsoft (SharePoint, OneDrive, Forms, Sway, Azure websites and storage) shows Microsoft's phishing and malware report forms for URLs.
 
 ### Changed

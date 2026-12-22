@@ -14,7 +14,7 @@ import { decodeSpamcause } from './explain/spam';
 import { decodeThreadIndex } from './explain/standard';
 import { formatInZone, formatUtc } from './format';
 import { findHeader, NotAnEmailError, splitMessage } from './message';
-import { decodeTracking, leafParts, unwrapLink } from './mime';
+import { decodeTracking, embedInlineImages, isAttachment, isFile, isInline, leafParts, unwrapChain, unwrapLink } from './mime';
 import { msgToEml, type MsgSource } from './outlook';
 import { htmlFromRtf } from './rtf';
 import { parseReceived, securityOf } from './received';
@@ -722,6 +722,40 @@ describe('look-alike text', () => {
 });
 
 describe('Outlook .msg files', () => {
+    it('lists images shown inside the HTML as files, and shows them in the preview', () => {
+        const a = analyze(
+            [
+                'From: a@sender.test',
+                'To: b@example.org',
+                'MIME-Version: 1.0',
+                'Content-Type: multipart/related; boundary="R"',
+                '',
+                '--R',
+                'Content-Type: text/html; charset="UTF-8"',
+                '',
+                '<p><img src="cid:0c5372f0-5f5d"></p>',
+                '--R',
+                'Content-Type: image/png; name="pic.png"',
+                'Content-Disposition: inline; filename="pic.png"',
+                'Content-ID: <0c5372f0-5f5d>',
+                'Content-Transfer-Encoding: base64',
+                '',
+                'iVBORw0K',
+                'GgoAAAAN',
+                '--R--',
+                '',
+            ].join('\n'),
+        );
+        const parts = leafParts(a.mime!);
+        const image = parts.find((p) => p.type === 'image/png')!;
+        expect(isAttachment(image)).toBe(false);
+        expect(isFile(image)).toBe(true);
+        expect(isInline(image)).toBe(true);
+        expect(parts.filter(isFile)).toHaveLength(1);
+        expect(embedInlineImages(parts[0].text!, parts)).toBe('<p><img src="data:image/png;base64,iVBORw0KGgoAAAAN"></p>');
+        expect(embedInlineImages('<img src="cid:missing">', parts)).toBe('<img src="cid:missing">');
+    });
+
     it('unwraps the HTML that Outlook keeps inside an RTF body', () => {
         const BACKSLASH = String.fromCharCode(92);
         const rtf = [
@@ -870,6 +904,13 @@ describe('link redirects', () => {
                 'https://link.edgepilot.com/x/8NsUTjmIfw0Wm4JVSgJnU_g?u=https://secure-web.cisco.com/1fsxLZPSmqao-9uKNWIga951qb23Wu0cCQKAwBPKBtWqynXk1WY90LpyoVJ8VvbHVqOgHdnpzVWECj7UXhOEe2zA9t_rkyeviYwYCI7jkn01VCQoZReus3HBy5wZ63j7LRW8GfuAmzKj5oIA_5qkxYVnzYbKkuiES3yhrVGCtqG1JLpDsDG3YcjdObuSz9vvbTUHkrF5R48BQTo_CxYvbggtvDfiPebRxFGvAQt7UUpkD0O7M7Lb8zTeOyqxiSWbZ4-e4Wl90jMF057uk01GkSM0oA0Gqd66Ix09v1vyoH9ObfZH39bA6rXh0zjaXgRM5/https%253A%252F%252Fbtservers.co.in%252F%252Fwp-admin',
             ),
         ).toBe('https://btservers.co.in//wp-admin');
+        // Each step is kept, not just the last
+        expect(
+            unwrapChain(
+                'https://link.edgepilot.com/x/8NsUTjmIfw0Wm4JVSgJnU_g?u=https://secure-web.cisco.com/1fsxLZPSmqao/https%253A%252F%252Fbtservers.co.in%252F%252Fwp-admin',
+            ),
+        ).toEqual(['https://secure-web.cisco.com/1fsxLZPSmqao/https%3A%2F%2Fbtservers.co.in%2F%2Fwp-admin', 'https://btservers.co.in//wp-admin']);
+        expect(unwrapChain('https://example.com/page?id=5')).toEqual([]);
         // Base64 destinations (home-made trackers)
         expect(unwrapLink('https://tjsfqfkheqlibflhwyhy.supabase.co/functions/v1/track/click?s=818f0878-acde-4475-8412-ad0097eea25d&u=aHR0cHM6Ly9zYS1jeWJlci5jb20')).toBe('https://sa-cyber.com');
         expect(unwrapLink('https://tjsfqfkheqlibflhwyhy.supabase.co/functions/v1/track/click?s=818f0878-acde-4475-8412-ad0097eea25d&u=aHR0cHM6Ly9zb3NhYXJ2ZWxvLmNvbQ')).toBe('https://sosaarvelo.com');

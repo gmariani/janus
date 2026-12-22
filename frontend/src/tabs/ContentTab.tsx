@@ -7,7 +7,7 @@ import type { Analysis } from '../lib/analyze';
 import { hostedBy } from '../lib/data/hosting';
 import { chimeraAddress, openInChimera } from '../lib/chimera';
 import { formatBytes } from '../lib/format';
-import { decodeTransfer, findLinks, isAttachment, leafParts, type MimePart } from '../lib/mime';
+import { decodeTransfer, embedInlineImages, findLinks, isAttachment, isFile, isInline, leafParts, type MimePart } from '../lib/mime';
 
 export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; onOpenAttached: (source: string) => void }) {
     const root = analysis.mime;
@@ -16,7 +16,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
         return <p>Only headers were provided, so there's no body to show. Paste or drop the full message to see its parts, attachments and links.</p>;
     }
     const leaves = leafParts(root);
-    const attachments = leaves.filter(isAttachment);
+    const attachments = leaves.filter(isFile);
     const chimera = chimeraAddress(boot.chimeraUrl, location.href);
     const html = leaves.find((p) => p.type === 'text/html' && p.text !== null && !isAttachment(p));
     const plain = leaves.find((p) => p.type === 'text/plain' && p.text !== null && !isAttachment(p));
@@ -48,7 +48,10 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                             <tbody>
                                 {attachments.map((part) => (
                                     <tr key={part.path}>
-                                        <td className="text-break">{part.filename ?? <Muted>(no name)</Muted>}</td>
+                                        <td className="text-break">
+                                            {part.filename ?? <Muted>(no name)</Muted>}
+                                            {isInline(part) && <div className="small text-body-secondary">Shown inside the message</div>}
+                                        </td>
                                         <td>
                                             <code>{part.type}</code>
                                             {riskyName(part.filename) && <div className="text-danger small">Executable or macro-enabled file type: don't open unless you expected it.</div>}
@@ -97,15 +100,15 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                                     <tr key={i}>
                                         <td className="text-break">
                                             <LinkTarget url={link.url} host={link.host} />
-                                            {link.target && (
-                                                <div className="link-forward mt-2">
+                                            {link.chain.map((step, n) => (
+                                                <div key={n} className="link-forward mt-2" style={{ marginLeft: `${n}rem` }}>
                                                     <div className="small text-body-secondary">
                                                         <i className="bi bi-arrow-return-right me-1" />
-                                                        Redirects to
+                                                        {n === 0 ? 'Redirects to' : 'Which redirects to'}
                                                     </div>
-                                                    <LinkTarget url={link.target} host={link.targetHost} />
+                                                    <LinkTarget url={step.url} host={step.host} />
                                                 </div>
-                                            )}
+                                            ))}
                                             <HostedBy url={link.target ?? link.url} host={link.targetHost ?? link.host} />
                                             {link.decoded && (
                                                 <div className="link-forward mt-2">
@@ -141,7 +144,7 @@ export function ContentTab({ analysis, onOpenAttached }: { analysis: Analysis; o
                 <>
                     <SectionTitle>Message</SectionTitle>
                     <div className="bd-group row">
-                        <Body html={html} plain={plain} />
+                        <Body html={html} plain={plain} parts={leaves} />
                     </div>
                 </>
             )}
@@ -205,14 +208,14 @@ function MimeNode({ part }: { part: MimePart }) {
  * The HTML is shown in a sandboxed frame with no scripts and a policy that
  * blocks every remote load, so tracking pixels and remote images never fire.
  */
-function Body({ html, plain }: { html: MimePart | undefined; plain: MimePart | undefined }) {
+function Body({ html, plain, parts }: { html: MimePart | undefined; plain: MimePart | undefined; parts: MimePart[] }) {
     const [view, setView] = useState<'preview' | 'text' | 'source'>(html ? 'preview' : 'text');
     const srcDoc = useMemo(
         () =>
             html?.text
-                ? `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"><base target="_blank">${html.text}`
+                ? `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:"><base target="_blank">${embedInlineImages(html.text, parts)}`
                 : '',
-        [html],
+        [html, parts],
     );
     return (
         <>

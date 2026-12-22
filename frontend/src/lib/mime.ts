@@ -146,6 +146,45 @@ export function isAttachment(part: MimePart): boolean {
     return part.disposition === 'attachment' || (!!part.filename && part.disposition !== 'inline') || part.message !== null || (!part.type.startsWith('text/') && !part.type.startsWith('multipart/') && part.disposition !== 'inline' && !part.contentId);
 }
 
+/** Files in the message: attachments, plus the images and other files shown inside the HTML (cid:). */
+export function isFile(part: MimePart): boolean {
+    return isAttachment(part) || (!part.children.length && !part.type.startsWith('text/') && !part.type.startsWith('multipart/'));
+}
+
+/** A file shown inside the HTML rather than attached. */
+export function isInline(part: MimePart): boolean {
+    return isFile(part) && !isAttachment(part);
+}
+
+/**
+ * The HTML with its cid: images (parts it refers to by Content-ID) as data: URLs,
+ * so a preview that blocks every remote load can still show them.
+ */
+export function embedInlineImages(html: string, parts: MimePart[]): string {
+    const byId = new Map(parts.filter((p) => p.contentId && p.type.startsWith('image/')).map((p) => [p.contentId!.toLowerCase(), p]));
+    if (!byId.size) return html;
+    return html.replace(/cid:([^"'\s)>]+)/gi, (match, id: string) => {
+        let key = id;
+        try {
+            key = decodeURIComponent(id);
+        } catch {
+            // keep it as written
+        }
+        const part = byId.get(key.toLowerCase());
+        if (!part) return match;
+        // SVG can carry scripts; the preview's policy blocks them, but don't hand it one anyway.
+        if (part.type === 'image/svg+xml') return match;
+        const base64 = part.encoding === 'base64' ? part.body.replace(/\s+/g, '') : bytesToBase64(decodeTransfer(part.body, part.encoding));
+        return `data:${part.type};base64,${base64}`;
+    });
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(binary);
+}
+
 // ---------------------------------------------------------------- Links
 
 export interface FoundLink {
@@ -155,6 +194,8 @@ export interface FoundLink {
     text: string | null;
     /** Where a known redirector (Barracuda, Safe Links, Proofpoint, Google…) sends the click, when the URL is one. */
     target: string | null;
+    /** Every step when wrappers are nested (EdgePilot → Cisco → the page), ending with target. */
+    chain: { url: string; host: string | null }[];
     targetHost: string | null;
     /** The visible text names a different site (or, for mailto:, a different address) than the link goes to. */
     mismatch: boolean;
@@ -183,7 +224,8 @@ export function findLinks(root: MimePart): FoundLink[] {
                 if (!LINK_SCHEME.test(url)) continue;
                 const text = (a.textContent ?? '').replace(/\s+/g, ' ').trim() || null;
                 const host = hostOf(url);
-                const target = unwrapLink(url);
+                const chain = unwrapChain(url);
+                const target = chain.at(-1) ?? null;
                 const targetHost = target ? hostOf(target) : null;
                 const lands = targetHost ?? host;
                 const shown = text ? hostOf(text.startsWith('http') ? text : `https://${text}`) : null;
@@ -195,14 +237,15 @@ export function findLinks(root: MimePart): FoundLink[] {
                     (looksLikeUrl && !!shown && !!lands && shown !== lands && !lands.endsWith(`.${shown}`)) ||
                     (!!shownAddress && /^mailto:/i.test(target ?? url) && shownAddress !== mailsTo);
                 const key = `${url}\n${text}`;
-                if (!links.has(key)) links.set(key, { url, host, text, target, targetHost, mismatch, decoded: decodeTracking(target ?? url) });
+                if (!links.has(key)) links.set(key, { url, host, text, target, chain: chain.map((step) => ({ url: step, host: hostOf(step) })), targetHost, mismatch, decoded: decodeTracking(target ?? url) });
             }
         } else {
             for (const m of part.text.matchAll(/\b(?:https?:\/\/|mailto:)[^\s<>"')\]]+/gi)) {
                 const url = m[0].replace(/[.,;:!?]+$/, '');
                 if ([...links.values()].some((l) => l.url === url)) continue;
-                const target = unwrapLink(url);
-                links.set(url, { url, host: hostOf(url), text: null, target, targetHost: target ? hostOf(target) : null, mismatch: false, decoded: decodeTracking(target ?? url) });
+                const chain = unwrapChain(url);
+                const target = chain.at(-1) ?? null;
+                links.set(url, { url, host: hostOf(url), text: null, target, chain: chain.map((step) => ({ url: step, host: hostOf(step) })), targetHost: target ? hostOf(target) : null, mismatch: false, decoded: decodeTracking(target ?? url) });
             }
         }
     }
@@ -217,13 +260,20 @@ const TARGET_PARAMS = ['url', 'u', 'a', 'q', 'target', 'dest', 'destination', 'r
  * wrappers (Safe Links around Proofpoint, say). Null when the URL isn't one.
  */
 export function unwrapLink(url: string): string | null {
+    return unwrapChain(url).at(-1) ?? null;
+}
+
+/** Each address a wrapped link redirects through, in order, ending with where it lands. Empty when it isn't one. */
+export function unwrapChain(url: string): string[] {
+    const chain: string[] = [];
     let current = url;
     for (let depth = 0; depth < 5; depth++) {
         const next = unwrapOnce(current);
-        if (!next || next === current) break;
+        if (!next || next === current || chain.includes(next)) break;
+        chain.push(next);
         current = next;
     }
-    return current === url ? null : current;
+    return chain;
 }
 
 function unwrapOnce(url: string): string | null {
