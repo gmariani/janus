@@ -32,6 +32,11 @@ final class Ip
                 return false;
             }
         }
+        // 6to4 carries an IPv4 address in the 32 bits after the prefix. Google numbers
+        // its internal servers this way: 2002:a5d:5847:… is 10.93.88.71.
+        if (self::inCidr($ip, '2002::/16')) {
+            return self::isPublic((string) inet_ntop(substr((string) inet_pton($ip), 2, 4)));
+        }
         return true;
     }
 

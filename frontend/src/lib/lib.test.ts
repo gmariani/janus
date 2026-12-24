@@ -13,6 +13,7 @@ import { sesTimestamp } from './explain/amazon';
 import { decodeSpamcause } from './explain/spam';
 import { decodeThreadIndex } from './explain/standard';
 import { formatInZone, formatUtc } from './format';
+import { ipScope } from './ip';
 import { findHeader, NotAnEmailError, splitMessage } from './message';
 import { decodeTracking, embedInlineImages, isAttachment, isFile, isInline, leafParts, unwrapChain, unwrapLink } from './mime';
 import { msgToEml, type MsgSource } from './outlook';
@@ -26,6 +27,16 @@ import { networkTargets, originalSender, senderReport } from './sender';
 import { buildStops, lookupTargets } from './stops';
 
 const field = (name: string, value: string) => ({ index: 0, name, key: name.toLowerCase(), raw: `${name}: ${value}`, value, decoded: value });
+
+describe('IP addresses', () => {
+    it('reads the IPv4 address inside a 6to4 address', () => {
+        expect(ipScope('2002:a5d:5847:0:b0:4e7:4fad:79fe')).toBe('private');
+        expect(ipScope('2002:a05::1')).toBe('private');
+        expect(ipScope('2002:7f00:1::')).toBe('loopback');
+        expect(ipScope('2002:808:808::1')).toBe('public');
+        expect(ipScope('2001:4860:4860::8888')).toBe('public');
+    });
+});
 
 describe('Received headers', () => {
     it("reads the user's Exim example", () => {

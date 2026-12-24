@@ -24,6 +24,8 @@ final class IpTest extends TestCase
         yield 'IPv6 unique local' => ['fd00::1', false];
         yield 'IPv6 link local' => ['fe80::1', false];
         yield 'IPv4-mapped IPv6 loopback' => ['::ffff:127.0.0.1', false];
+        yield '6to4 of a private IPv4' => ['2002:a5d:5847:0:b0:4e7:4fad:79fe', false];
+        yield '6to4 of a public IPv4' => ['2002:808:808::1', true];
         yield 'public IPv4' => ['8.8.8.8', true];
         yield 'public IPv6' => ['2606:4700:4700::1111', true];
     }

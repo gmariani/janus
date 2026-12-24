@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 20261224
+### Fixed
+- Google's internal server addresses (`2002:a…`, in `Received` and `X-Received`) say "private address" where the flag and city would be, and are no longer looked up. They look public, but are 10.x addresses written as IPv6.
+
 ## 20261223
 ### Added
 - Headers: `X-Archive-Type` and `X-Archive-Recipient`, added by cPanel's Email Archiving, are explained and grouped under cPanel. It points out when the copy was archived for a different address than the message was sent to.

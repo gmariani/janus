@@ -43,6 +43,12 @@ export function ipScope(ip: string): IpScope {
     if (mapped) return ipScope(mapped[1]);
     const v6 = normalizeIp(ip).toLowerCase();
     if (v6 === '::1') return 'loopback';
+    // 6to4 (2002::/16) carries an IPv4 address in the next 32 bits. Google numbers its
+    // internal servers this way: 2002:a5d:5847:… is 10.93.88.71.
+    if (v6.startsWith('2002:')) {
+        const [high, low] = v6.split(':').slice(1, 3).map((group) => parseInt(group || '0', 16));
+        return ipScope([high >> 8, high & 255, low >> 8, low & 255].join('.'));
+    }
     if (/^(fc|fd|fe[89ab])/.test(v6) || v6 === '::' || v6.startsWith('::ffff:')) return 'private';
     return 'public';
 }
