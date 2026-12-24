@@ -15,6 +15,7 @@ final class Config
         public readonly bool $debug,
         public readonly ?string $viteDevServer,
         public readonly string $googleMapsKey,
+        public readonly string $googleMapsMapId,
         public readonly string $googleAnalyticsId,
         public readonly string $domainInspectorUrl,
         public readonly string $chimeraUrl,
@@ -47,6 +48,7 @@ final class Config
             debug: $debug,
             viteDevServer: $debug && $env('VITE_DEV_SERVER') !== '' ? rtrim($env('VITE_DEV_SERVER'), '/') : null,
             googleMapsKey: $env('GOOGLE_MAPS'),
+            googleMapsMapId: $env('GOOGLE_MAPS_MAP_ID'),
             googleAnalyticsId: $env('GOOGLE_ANALYTICS'),
             // Set but empty in .env means "don't link"; unset means the default.
             domainInspectorUrl: array_key_exists('DOMAIN_INSPECTOR_URL', $_ENV) ? (string) $_ENV['DOMAIN_INSPECTOR_URL'] : 'https://mariani.life/tycho/',

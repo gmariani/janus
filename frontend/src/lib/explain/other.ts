@@ -1,6 +1,8 @@
+import { parseAddressList } from '../address';
 import { parseDate } from '../date';
 import { formatUtc } from '../format';
-import { fact, timeFacts, type Explainer, type Fact } from './types';
+import { findHeader } from '../message';
+import { fact, pairs, timeFacts, type Explainer, type Fact } from './types';
 
 // ------------------------------------------------------------- cPanel
 
@@ -47,7 +49,99 @@ const sourceDir: Explainer = (field) => ({
     facts: fact('Directory', field.value, { mono: true }),
 });
 
+/** X-Archive-Type: which archive cPanel's Email Archiving saved this copy to. */
+const archiveType: Explainer = (field) => {
+    const type = field.value.trim();
+    const meaning: Record<string, string> = { incoming: 'Incoming mail', outgoing: 'Outgoing mail' };
+    const known = meaning[type.toLowerCase()];
+    return {
+        summary: known ? `This is a copy saved by cPanel's email archive of ${known.toLowerCase()}.` : "This is a copy saved by cPanel's email archive.",
+        facts: fact('Archive', known ?? type, { raw: known ? type : undefined }),
+    };
+};
+
+/** X-Archive-Recipient: user@example.com, or only the system user name for the hosting account's own mail. */
+const archiveRecipient: Explainer = (field, { headers }) => {
+    const recipient = field.value.trim();
+    if (!recipient) return null;
+    if (!recipient.includes('@')) return { summary: `Archived for the hosting account ${recipient}.`, facts: fact('Hosting account', recipient) };
+    const facts = fact('Archived for', recipient, { kind: 'email' });
+    const envelope = parseAddressList(findHeader(headers, 'envelope-to')?.value ?? '').map((m) => m.address);
+    if (envelope.length && !envelope.some((a) => a.toLowerCase() === recipient.toLowerCase())) {
+        facts.push({ label: 'Note', value: `The message was addressed to ${envelope.join(', ')}.`, tone: 'info', hint: 'Most likely a forwarder or alias on the server passes mail for that address on to the archived mailbox.' });
+    }
+    return { summary: `Archived for the mailbox ${recipient}.`, facts };
+};
+
+// --------------------------------------------------------------- Cisco
+
+const ciscoOpaque = (what: string) => encoded(`${what} Cisco doesn't document it.`, 'Cisco');
+
+const threatScanner: Explainer = (field) => {
+    const value = field.value.trim();
+    const positive = /^positive$/i.test(value);
+    return { summary: positive ? "Cisco's Threat Scanner found signs of a threat, such as phishing." : undefined, facts: fact('Verdict', value, { tone: positive ? 'bad' : undefined }) };
+};
+
+/** X-Amp-Result: Clean, Malicious, Unscannable, or "SKIPPED(no attachment in message)". */
+const ampResult: Explainer = (field) => {
+    const value = field.value.trim();
+    const [, word, reason] = /^(\w+)\s*(?:\((.*)\))?$/.exec(value) ?? [];
+    switch (word?.toLowerCase()) {
+        case 'clean':
+            return { facts: fact('Attachments', 'Clean', { raw: value, tone: 'good' }) };
+        case 'malicious':
+            return { summary: 'Cisco recognized an attachment as malware.', facts: fact('Attachments', 'Malicious', { raw: value, tone: 'bad' }) };
+        case 'unscannable':
+            return { facts: fact('Attachments', "Couldn't be scanned", { raw: value, tone: 'warn' }) };
+        case 'skipped':
+            return { facts: fact('Attachments', `Not checked${reason ? `: ${reason}` : ''}`, { raw: value, tone: 'muted' }) };
+        default:
+            return { facts: fact('Attachments', value) };
+    }
+};
+
+const ampUploaded: Explainer = (field) => {
+    const value = field.value.trim();
+    const meaning: Record<string, string> = { true: 'Yes', false: 'No' };
+    return { facts: fact('Sent to Cisco for analysis', meaning[value.toLowerCase()] ?? value, { raw: value }) };
+};
+
+const idFact =
+    (label: string): Explainer =>
+    (field) => ({ facts: fact(label, field.value.trim(), { mono: true }) });
+
+// ----------------------------------------------------------- Microsoft
+
+/** MSIP_Label_<label id>_Name=Confidential; MSIP_Label_<label id>_SetDate=…: one label per organization. */
+const sensitivityLabels: Explainer = (field) => {
+    if (!field.value.trim()) return { facts: [{ label: 'Label', value: 'None', tone: 'muted' }] };
+    const labels = new Map<string, Record<string, string>>();
+    for (const [key, value] of pairs(field.value, ';', /=/)) {
+        const m = /^MSIP_Label_([0-9a-f-]+)_(\w+)$/i.exec(key);
+        if (m) labels.set(m[1], { ...labels.get(m[1]), [m[2].toLowerCase()]: value });
+    }
+    if (!labels.size) return null;
+    const facts = [...labels].flatMap(([id, label]) => [
+        ...fact('Label', label.name || id),
+        ...fact('Set on', label.setdate, { sub: true }),
+        ...fact('Organization id', label.siteid, { sub: true, mono: true }),
+    ]);
+    return { facts };
+};
+
 // -------------------------------------------------------------- Google
+
+/** "i=3; AL+hEr…@example.com": opaque, except for the domain at the end. */
+const forwardedEncrypted: Explainer = (field) => {
+    const domain = /@([^@\s]+)$/.exec(field.value.trim())?.[1];
+    return {
+        facts: [
+            ...fact('Domain', domain, { kind: 'domain', hint: 'Seems to be the domain of the address the message was being passed on to.' }),
+            { label: 'Contents', value: 'Encrypted', tone: 'muted', hint: "Can't be read outside Google. The full text is under Raw header." },
+        ],
+    };
+};
 
 /** Encoded or encrypted values: say so in a row, and what it is in the help. */
 export const encoded =
@@ -271,9 +365,32 @@ export const OTHER: Record<string, Explainer> = {
     'x-authenticated_id': emptyMeansNone('Logged in as', 'Nobody (no SMTP login)'),
     'x-dkim': emptyMeansNone('DKIM', 'Not checked'),
     'x-origin-ip': kindFact('Sending server IP', 'ip'),
+    'x-ironport-remoteip': kindFact('Connecting IP', 'ip'),
+    'x-mailgun-sending-ip': kindFact('Sending server IP', 'ip'),
     'x-revdns': kindFact('Reverse DNS', 'domain'),
     'x-helo': kindFact('HELO name', 'domain'),
     'x-env-from': kindFact('Envelope sender', 'email'),
+    'x-env-sender': kindFact('Envelope sender', 'email'),
+    'x-threatscanner-verdict': threatScanner,
+    'x-amp-result': ampResult,
+    'x-amp-file-uploaded': ampUploaded,
+    'x-cse-connectionguid': idFact('Connection id'),
+    'x-cse-msgguid': idFact('Message id'),
+    'ironport-phdr': ciscoOpaque("Scanning data from the Cisco gateway, linked to its greymail (bulk mail) detection."),
+    'ironport-data': ciscoOpaque('Scanning data from the Cisco gateway.'),
+    'ironport-hdrordr': ciscoOpaque('Scanning data from the Cisco gateway; the name suggests the order of the headers.'),
+    'ironport-sdr': ciscoOpaque('Data from the Cisco gateway; the name suggests its check of the sender\'s domain reputation (SDR).'),
+    'x-talos-cuid': ciscoOpaque("An identifier for Talos, Cisco's threat intelligence service."),
+    'x-talos-muid': ciscoOpaque("An identifier for Talos, Cisco's threat intelligence service."),
+    'x-mga-submission': ciscoOpaque('An identifier seen alongside other Cisco gateway headers.'),
+    cesdetect: (field) => ({ facts: fact('Verdict', field.value.trim(), { tone: /^spam$/i.test(field.value.trim()) ? 'bad' : undefined }) }),
+    cesspf: (field) => ({ facts: fact('SPF', field.value.trim(), { tone: /^fail/i.test(field.value.trim()) ? 'bad' : undefined }) }),
+    msip_labels: sensitivityLabels,
+    'request-id': idFact('Request id'),
+    'client-request-id': idFact('Request id'),
+    'x-entity-ref-id': idFact('Reference id'),
+    'x-bonzo-id': idFact('Bonzo id'),
+    'x-forwarded-encrypted': forwardedEncrypted,
     'x-fm-os': (field) => ({ facts: fact('Sending OS (guess)', field.value) }),
     'x-fm-geoip': (field) => ({ facts: fact('Sending country', field.value) }),
     'x-antiabuse': antiAbuse,
@@ -281,6 +398,8 @@ export const OTHER: Record<string, Explainer> = {
     'x-authenticated-sender': authenticatedSender,
     'x-source-args': sourceArgs,
     'x-source-dir': sourceDir,
+    'x-archive-type': archiveType,
+    'x-archive-recipient': archiveRecipient,
     'x-gm-message-state': opaque('A Gmail identifier for the sending account/session.'),
     'x-google-smtp-source': opaque("Google's record of where inside its network the message came from."),
     'x-gm-gg': opaque('A Gmail internal identifier.'),

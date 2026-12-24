@@ -2,6 +2,7 @@ import { createContext, useContext, type ReactNode } from 'react';
 import { inspectorLink } from '../api';
 import { organizationalDomain } from '../lib/auth';
 import { flag, locationLabel } from '../lib/format';
+import { ipScope } from '../lib/ip';
 import type { LookupState } from '../types';
 import { Marked } from './Lookalikes';
 import { Tip } from './ui';
@@ -98,22 +99,33 @@ export function VirusTotalLink({ domain, url }: { domain?: string | null; url?: 
     );
 }
 
+/** Why an address has no flag or place: known from the address itself, without a lookup. */
+const NO_PLACE = {
+    private: { label: 'private address', tip: "Private address: only meaningful inside that server's own network, so it has no location." },
+    loopback: { label: 'same machine', tip: 'Loopback address: a server talking to itself, so it has no location.' },
+};
+
 /** An IP with its location and owner once the lookup has them. */
 export function IpLabel({ ip, showPlace = false }: { ip: string; showPlace?: boolean }) {
     const lookup = useLookup();
     const info = lookup.status === 'ready' ? lookup.data.ips[ip] : undefined;
     const location = info?.location;
-    const tip = info
-        ? [info.hostname && `Reverse DNS: ${info.hostname}`, location && locationLabel(location), location?.org && `Network: ${location.org}${location.asn ? ` (AS${location.asn})` : ''}`, !info.public && 'Private address: only meaningful inside the sender\'s network']
-              .filter(Boolean)
-              .join('\n')
-        : '';
+    const scope = ipScope(ip);
+    const noPlace = scope === 'public' ? null : NO_PLACE[scope];
+    const tip = noPlace
+        ? noPlace.tip
+        : info
+          ? [info.hostname && `Reverse DNS: ${info.hostname}`, location && locationLabel(location), location?.org && `Network: ${location.org}${location.asn ? ` (AS${location.asn})` : ''}`]
+                .filter(Boolean)
+                .join('\n')
+          : '';
     return (
         <Tip label={tip}>
             <span className="ip-label">
                 <code>{ip}</code>
                 {location?.countryCode && <span className="ms-1" aria-label={location.country ?? location.countryCode}>{flag(location.countryCode)}</span>}
                 {showPlace && location && <span className="text-body-secondary small ms-1">{[location.city, location.countryCode].filter(Boolean).join(', ')}</span>}
+                {showPlace && noPlace && <span className="text-body-secondary small ms-1">{noPlace.label}</span>}
             </span>
         </Tip>
     );

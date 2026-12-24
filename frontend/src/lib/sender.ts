@@ -55,6 +55,15 @@ export interface SenderReport {
 export const AZURE_SPAM_FORM = 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Spam';
 export const AZURE_MALWARE_FORM = 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Malware';
 
+/** Google's form for abuse from Google Cloud servers (Gmail accounts have their own, in services.ts). */
+export const GOOGLE_CLOUD_FORM = 'https://support.google.com/code/contact/cloud_platform_report?hl=en';
+
+/** 252.163.108.136.bc.googleusercontent.com: the default name of the Compute Engine server at 136.108.163.252. */
+function computeEngineHost(name: string | null | undefined, ip: string): boolean {
+    const reversed = /^(\d+)\.(\d+)\.(\d+)\.(\d+)\.bc\.googleusercontent\.com\.?$/i.exec(name ?? '');
+    return !!reversed && reversed.slice(1).reverse().join('.') === ip;
+}
+
 export function originalSender(analysis: Analysis): { ip: string | null; domain: string | null } | null {
     return analysis.route.originalSender;
 }
@@ -280,8 +289,29 @@ export function senderReport(analysis: Analysis, networks: Record<string, Networ
         return hop?.date ? formatUtc(hop.date.time) : null;
     };
     const addNetwork = (ip: string | null | undefined, role: string, why: string) => {
-        if (!ip || ipScope(ip) !== 'public' || !networks) return;
-        const net = networks[ip];
+        if (!ip || ipScope(ip) !== 'public') return;
+        const net = networks?.[ip];
+        const host = route.hops.flatMap((x) => (x.from?.ip === ip ? [x.from.rdns, x.from.name] : [])).find((name) => computeEngineHost(name, ip));
+        // Google Cloud: by the server's name, or the abuse address Google registers for its cloud networks.
+        if (host || net?.abuseEmail?.toLowerCase() === 'google-cloud-compliance@google.com') {
+            if (targets.some((t) => t.url === GOOGLE_CLOUD_FORM && t.quote.some((q) => q.value === ip))) return;
+            targets.push({
+                who: 'Google Cloud',
+                role,
+                why: `${why} ${host ? 'The server name is the one Google gives Compute Engine servers, so choose Compute Engine as the service in the form.' : "The form asks which service it came from: choose Not Sure if you can't tell."} Send one report per IP address.`,
+                email: null,
+                url: GOOGLE_CLOUD_FORM,
+                quote: [
+                    ...(host ? [{ name: 'Service', value: 'Compute Engine' }] : []),
+                    { name: 'IP address', value: ip },
+                    ...(host ? [{ name: 'Server name', value: host }] : []),
+                    ...(timeAt(ip) ? [{ name: 'Time (UTC)', value: timeAt(ip) as string }] : []),
+                    ...formField(analysis, 'headers'),
+                ],
+                source: 'service',
+            });
+            return;
+        }
         if (!net) return;
         const who = net.organization ?? net.name ?? ip;
         const microsoft = /\bmicrosoft\b/i.test(`${net.organization ?? ''} ${net.name ?? ''}`);

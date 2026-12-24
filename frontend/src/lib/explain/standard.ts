@@ -365,12 +365,54 @@ const arcSeal: Explainer = (field) => {
 
 // ----------------------------------------------------------- Lists
 
-const listUnsubscribe: Explainer = (field) => {
-    const links = field.value.match(/<[^>]+>/g)?.map((l) => l.slice(1, -1)) ?? [];
-    return {
-        facts: links.map((l) => (/^mailto:/i.test(l) ? { label: 'By email', value: l.replace(/^mailto:/i, ''), kind: 'email' as const } : { label: 'Web link', value: l, kind: 'url' as const, mono: true })),
+/** groups.google.com/a/example.com/group/team/post => team@example.com */
+function googleGroup(url: string): string | null {
+    const m = /^https?:\/\/groups\.google\.com\/(?:a\/([^/?#]+)\/)?group\/([^/?#]+)/i.exec(url);
+    return m ? `${m[2]}@${m[1] ?? 'googlegroups.com'}` : null;
+}
+
+function decodePart(text: string): string {
+    try {
+        return decodeURIComponent(text);
+    } catch {
+        return text;
+    }
+}
+
+/** mailto:list@example.com?subject=unsubscribe: the address, a link to write to it, and what the link fills in. */
+function mailtoFacts(link: string): Fact[] {
+    const [to, query = ''] = link.replace(/^mailto:/i, '').split(/\?(.*)/s);
+    const filled = query.split('&').flatMap((part) => {
+        const [key, value = ''] = part.split(/=(.*)/s);
+        const label = { subject: 'Subject', body: 'Text', cc: 'Cc' }[key.toLowerCase()];
+        return label ? fact(label, decodePart(value), { sub: true, hint: 'Filled in by the link.' }) : [];
+    });
+    return [...fact('By email', decodePart(to), { kind: 'email', mailto: link }), ...filled];
+}
+
+/**
+ * The List-* headers (RFC 2369): links in angle brackets, web or mailto:, in the sender's order of preference.
+ * `what` says what they're for, given the group's address when a Google Groups link shows it.
+ */
+const listLinks =
+    (what: (group: string | null) => string, help?: string): Explainer =>
+    (field, { headers }) => {
+        if (field.key === 'list-post' && /^\s*NO\b/i.test(field.value)) return { summary: "Members can't post: this list only sends announcements.", facts: fact('Posting', 'Not allowed') };
+        // Long links are folded over several lines; some senders leave the brackets out.
+        const bracketed = field.value.match(/<[^>]+>/g)?.map((l) => l.slice(1, -1).replace(/\s+/g, ''));
+        const links = (bracketed ?? field.value.split(/[\s,]+/)).filter((l) => /^(mailto:|https?:\/\/)/i.test(l));
+        if (!links.length) return null;
+        const group = links.map(googleGroup).find((g) => g) ?? null;
+        const facts: Fact[] = links.flatMap((l) => (/^mailto:/i.test(l) ? mailtoFacts(l) : fact('Web page', l, { kind: 'url', mono: true })));
+        // Mail through nested groups keeps some of the first group's headers.
+        const last = groupAddresses(headers).at(-1);
+        if (group && last && group.toLowerCase() !== last.toLowerCase()) {
+            facts.push({ label: 'Note', value: `This is about ${group}, not ${last}, the group that sent it to you.`, tone: 'info', hint: 'The message went through more than one group, and this header is from an earlier one.' });
+        }
+        return { summary: what(group), facts, help };
     };
-};
+
+const theGroup = (group: string | null) => (group ? `the group ${group}` : 'the list');
 
 const listUnsubscribePost: Explainer = (field) => ({
     summary: /List-Unsubscribe=One-Click/i.test(field.value) ? 'One-click unsubscribe is supported (required by Gmail and Yahoo for bulk senders).' : undefined,
@@ -485,7 +527,12 @@ export const STANDARD: Record<string, Explainer> = {
     'x-google-dkim-signature': dkimSignature,
     'arc-seal': arcSeal,
     'domainkey-signature': dkimSignature,
-    'list-unsubscribe': listUnsubscribe,
+    'list-post': listLinks((g) => `Where to send a message to everyone in ${theGroup(g)}.`),
+    'list-help': listLinks((g) => `Where to get help with ${theGroup(g)}.`),
+    'list-archive': listLinks((g) => `Where to read past messages of ${theGroup(g)}.`),
+    'list-owner': listLinks((g) => `How to reach whoever runs ${theGroup(g)}.`),
+    'list-subscribe': listLinks((g) => `How to join ${theGroup(g)}.`),
+    'list-unsubscribe': listLinks((g) => `How to leave ${theGroup(g)}, or stop these emails.`, "Only use this for senders you recognize: it tells the sender your address is in use. For spam, report it instead."),
     'list-unsubscribe-post': listUnsubscribePost,
     'list-id': listId,
     'x-beenthere': beenThereFacts,

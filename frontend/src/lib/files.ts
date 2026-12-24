@@ -5,6 +5,8 @@ export interface LoadedEmail {
     source: string;
     /** Something the reader should know about what was loaded. */
     note: string | null;
+    /** Name of the file it was read from; none when pasted. */
+    fileName?: string;
     /** The body was put back together (from an Outlook .msg), so it isn't byte for byte what the sender signed. */
     bodyRebuilt?: boolean;
     /**
@@ -28,8 +30,8 @@ function isOle(bytes: Uint8Array): boolean {
  */
 export async function readEmailFile(file: File): Promise<LoadedEmail> {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (/\.msg$/i.test(file.name) || isOle(bytes)) return readMsg(bytes);
-    return { source: decodeFile(bytes), note: null };
+    if (/\.msg$/i.test(file.name) || isOle(bytes)) return { ...(await readMsg(bytes)), fileName: file.name };
+    return { source: decodeFile(bytes), note: null, fileName: file.name };
 }
 
 async function readMsg(bytes: Uint8Array): Promise<LoadedEmail> {

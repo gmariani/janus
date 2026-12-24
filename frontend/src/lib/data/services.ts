@@ -224,7 +224,8 @@ export const SERVICES: Service[] = [
         name: 'Microsoft (Exchange / Outlook)',
         kind: 'Mailbox provider',
         about: 'Exchange Online (Microsoft 365, Outlook.com), an Exchange server, or the Outlook app. Exchange records its spam verdict, the connecting IP and country, and the organization (tenant) the mail was for.',
-        headers: /^(x-ms-|x-microsoft-|x-forefront-|x-originatororg$|x-originalarrivaltime$|x-clientproxiedby$|x-eopattributedmessage$|x-eoptenantattributedmessage$|x-exchange-|x-mimeole$|thread-index$|thread-topic$|x-auto-response-suppress$|x-mailer-msexchange)/,
+        headers: /^(x-ms-|x-microsoft-|x-forefront-|x-originatororg$|x-originalarrivaltime$|x-clientproxiedby$|x-eopattributedmessage$|x-eoptenantattributedmessage$|x-exchange-|x-mimeole$|thread-index$|thread-topic$|x-auto-response-suppress$|x-mailer-msexchange|msip_labels$)/,
+        relatedHeaders: /^(client-)?request-id$/,
         hosts: ['outlook.com', 'office365.com', 'protection.outlook.com', 'outbound.protection.outlook.com', 'hotmail.com', 'microsoft.com'],
         messageIds: ['prod.outlook.com', 'outlook.com', 'hotmail.com'],
         dkim: ['onmicrosoft.com', 'outlook.com', 'hotmail.com'],
@@ -236,7 +237,7 @@ export const SERVICES: Service[] = [
         name: 'Google (Gmail / Workspace)',
         kind: 'Mailbox provider',
         about: "Gmail or Google Workspace. Google's own headers (X-Gm-*, X-Google-*) are opaque and encrypted; they mostly matter to Google.",
-        headers: /^(x-gm-|x-google-|x-received$|x-gmail-)/,
+        headers: /^(x-gm-|x-google-|x-received$|x-gmail-|x-forwarded-encrypted$)/,
         hosts: ['google.com', 'googlemail.com', 'gmail.com', 'gmr-mx.google.com'],
         messageIds: ['mail.gmail.com', 'google.com'],
         dkim: ['gmail.com', 'google.com', 'googlegroups.com', '1e100.net', 'gappssmtp.com'],
@@ -269,7 +270,7 @@ export const SERVICES: Service[] = [
         messageIds: ['zohosupport.com', 'zeptomail.net', 'zohomail.com'],
         dkim: ['zoho.com', 'zohomail.com', 'zeptomail.net', 'zohosupport.com'],
         feedbackId: /^Zoho/i,
-        abuse: { email: 'abuse@zohocorp.com' },
+        abuse: { url: 'https://www.zoho.com/report-abuse/' },
         account: ['x-zoho-cm-accountid', 'x-jid'],
     },
     {
@@ -324,7 +325,9 @@ export const SERVICES: Service[] = [
         name: 'Cisco Secure Email (IronPort)',
         kind: 'Security gateway',
         about: 'Cisco Secure Email Gateway, formerly IronPort.',
-        headers: /^(x-ironport-|x-ipas-result$|x-ip-)/,
+        headers: /^(x-ironport-|ironport-|x-ipas-result$|x-ip-|x-cse-|x-amp-|x-talos-|x-threatscanner-|x-mga-submission$)/,
+        // Named by whoever runs the gateway (X-<company>-ESA-…), so only told apart by the company they're in.
+        relatedHeaders: /^(x-[a-z0-9]+-esa-|cesdetect$|cesspf$)/,
         hosts: ['iphmx.com'],
     },
     {
@@ -375,8 +378,8 @@ export const SERVICES: Service[] = [
     {
         name: 'cPanel (Exim)',
         kind: 'Hosting control panel',
-        about: 'A shared or reseller web host running cPanel, whose Exim mail server records which account sent the message.',
-        headers: /^(x-antiabuse$|x-get-message-sender-via$|x-authenticated-sender$|x-source$|x-source-args$|x-source-dir$|x-from-rewrite$|x-source-l$|x-source-ip$|x-exim-id$|x-email-count$|x-org$|x-ctch-)/,
+        about: 'A shared or reseller web host running cPanel, whose Exim mail server records which account sent the message. Its Email Archiving feature also marks the copies it keeps.',
+        headers: /^(x-antiabuse$|x-get-message-sender-via$|x-authenticated-sender$|x-source$|x-source-args$|x-source-dir$|x-from-rewrite$|x-source-l$|x-source-ip$|x-exim-id$|x-email-count$|x-org$|x-ctch-|x-archive-type$|x-archive-recipient$)/,
         account: ['x-get-message-sender-via', 'x-authenticated-sender', 'x-antiabuse', 'x-source-dir', 'x-source-args'],
     },
 ];

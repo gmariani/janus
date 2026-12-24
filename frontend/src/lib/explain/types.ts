@@ -20,6 +20,8 @@ export interface Fact {
     sub?: boolean;
     /** Render the value as a link to .tycho / map. */
     kind?: 'domain' | 'ip' | 'url' | 'email';
+    /** For an email address to write to: the mailto: link, with any subject or text it fills in. */
+    mailto?: string;
 }
 
 /** One spam-filter rule that matched: shown as a table row. */

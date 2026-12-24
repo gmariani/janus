@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { boot } from '../api';
+import mapStyle from '../map-style.json';
 
 export interface MapMarker {
     lat: number;
@@ -30,7 +31,7 @@ function loadMaps(key: string): Promise<void> {
         const callback = '__janusMapsReady';
         (window as unknown as Record<string, () => void>)[callback] = () => resolve();
         const script = document.createElement('script');
-        script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, callback, loading: 'async' })}`;
+        script.src = `https://maps.googleapis.com/maps/api/js?${new URLSearchParams({ key, callback, loading: 'async', libraries: 'marker' })}`;
         script.async = true;
         script.onerror = () => {
             loader = null;
@@ -58,26 +59,41 @@ function infoContent(marker: MapMarker): HTMLElement {
 }
 
 /**
+ * The map drawn as a blueprint, like the rest of the page: pale lines and labels on deep blue, water darker than land.
+ * Google ignores styles set here once a map has a map ID; map-style-cloud.json, the same look in Google's newer format, is uploaded as that ID's style instead (see README).
+ */
+const BLUEPRINT: google.maps.MapTypeStyle[] = mapStyle;
+
+/** Puts a pin on the map and returns how to take it off. Advanced markers only work on a map with a map ID. */
+function placeMarker(map: google.maps.Map, info: google.maps.InfoWindow, m: MapMarker): () => void {
+    if (!boot.mapsMapId) {
+        const marker = new google.maps.Marker({
+            position: m,
+            title: m.title,
+            label: m.label ? { text: m.label, color: '#fff', fontWeight: '700' } : undefined,
+            map,
+        });
+        marker.addListener('click', () => {
+            info.setContent(infoContent(m));
+            info.open({ map, anchor: marker });
+        });
+        return () => marker.setMap(null);
+    }
+    const marker = new google.maps.marker.AdvancedMarkerElement({ position: { lat: m.lat, lng: m.lng }, title: m.title, gmpClickable: true, map });
+    marker.append(new google.maps.marker.PinElement(m.label ? { glyphText: m.label, glyphColor: '#fff' } : {}));
+    marker.addEventListener('gmp-click', () => {
+        info.setContent(infoContent(m));
+        info.open({ map, anchor: marker });
+    });
+    return () => {
+        marker.map = null;
+    };
+}
+
+/**
  * Markers on a Google map. With `path`, they're joined in order by an arrowed
  * line, to show the route a message took.
  */
-/** The map drawn as a blueprint, like the rest of the page: pale lines and labels on deep blue, water darker than land. */
-const BLUEPRINT: google.maps.MapTypeStyle[] = [
-    { elementType: 'geometry', stylers: [{ color: '#0f335d' }] },
-    { elementType: 'labels.text.fill', stylers: [{ color: '#cfe3f7' }] },
-    { elementType: 'labels.text.stroke', stylers: [{ color: '#081f3a' }] },
-    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#081f3a' }] },
-    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#6f8fb3' }] },
-    { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#5d82ab' }] },
-    { featureType: 'administrative.country', elementType: 'geometry.stroke', stylers: [{ color: '#8fb1d6' }] },
-    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#133c6c' }] },
-    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#0c2a4d' }] },
-    { featureType: 'road', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-    { featureType: 'poi', stylers: [{ visibility: 'off' }] },
-    { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-    { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#0f335d' }] },
-];
-
 export function GoogleMap({ markers, zoom, path = false, className = '' }: { markers: MapMarker[]; zoom: number; path?: boolean; className?: string }) {
     const ref = useRef<HTMLDivElement>(null);
     const [error, setError] = useState<string | null>(!boot.mapsKey ? 'Map unavailable (no Google Maps key configured).' : authFailed ? AUTH_ERROR : null);
@@ -91,27 +107,22 @@ export function GoogleMap({ markers, zoom, path = false, className = '' }: { mar
     useEffect(() => {
         if (!boot.mapsKey || authFailed || !ref.current || markers.length === 0) return;
         let canceled = false;
-        const placed: google.maps.Marker[] = [];
+        const placed: (() => void)[] = [];
         let line: google.maps.Polyline | null = null;
 
         loadMaps(boot.mapsKey).then(
             () => {
                 if (canceled || !ref.current) return;
-                const map = new google.maps.Map(ref.current, { center: markers[0], zoom, styles: BLUEPRINT, backgroundColor: '#081f3a' });
+                const map = new google.maps.Map(ref.current, {
+                    center: markers[0],
+                    zoom,
+                    backgroundColor: '#081f3a',
+                    ...(boot.mapsMapId ? { mapId: boot.mapsMapId } : { styles: BLUEPRINT }),
+                });
                 const bounds = new google.maps.LatLngBounds();
                 const info = new google.maps.InfoWindow();
                 for (const m of markers) {
-                    const marker = new google.maps.Marker({
-                        position: m,
-                        title: m.title,
-                        label: m.label ? { text: m.label, color: '#fff', fontWeight: '700' } : undefined,
-                        map,
-                    });
-                    marker.addListener('click', () => {
-                        info.setContent(infoContent(m));
-                        info.open({ map, anchor: marker });
-                    });
-                    placed.push(marker);
+                    placed.push(placeMarker(map, info, m));
                     bounds.extend(m);
                 }
                 if (path && markers.length > 1) {
@@ -132,7 +143,7 @@ export function GoogleMap({ markers, zoom, path = false, className = '' }: { mar
 
         return () => {
             canceled = true;
-            placed.forEach((m) => m.setMap(null));
+            placed.forEach((remove) => remove());
             line?.setMap(null);
         };
     }, [markers, zoom, path]);

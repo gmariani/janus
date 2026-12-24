@@ -11,6 +11,7 @@ export const boot: BootConfig = window.__EMAIL_ANALYZER__ ?? {
     base: '/',
     api: 'api.php',
     mapsKey: '',
+    mapsMapId: '',
     inspectorUrl: '',
     chimeraUrl: '',
 };

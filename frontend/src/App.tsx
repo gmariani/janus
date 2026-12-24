@@ -23,7 +23,7 @@ import { useLiveAuth, useNetworkLookup, useRelayLookup } from './useRelayLookup'
 // The pasted source survives a reload of this tab, but never leaves the browser
 // and is gone when the tab is closed.
 const STORAGE_KEY = 'janus:source';
-/** The rest of the LoadedEmail (note, bodyRebuilt, receivedHeaders, repair), as JSON. */
+/** The rest of the LoadedEmail (note, fileName, bodyRebuilt, receivedHeaders, repair), as JSON. */
 const META_KEY = 'janus:meta';
 
 function stored(): string {
@@ -39,6 +39,7 @@ function storedMeta(): Omit<LoadedEmail, 'source'> {
         const meta = JSON.parse(sessionStorage.getItem(META_KEY) ?? '{}');
         return {
             note: typeof meta.note === 'string' ? meta.note : null,
+            fileName: typeof meta.fileName === 'string' ? meta.fileName : undefined,
             bodyRebuilt: meta.bodyRebuilt === true,
             receivedHeaders: typeof meta.receivedHeaders === 'string' ? meta.receivedHeaders : undefined,
             repair: meta.repair === true,
@@ -55,7 +56,7 @@ function store(email: LoadedEmail | null) {
             sessionStorage.removeItem(META_KEY);
         } else if (email.source.length < 2_000_000) {
             sessionStorage.setItem(STORAGE_KEY, email.source);
-            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, bodyRebuilt: email.bodyRebuilt ?? false, receivedHeaders: email.receivedHeaders, repair: email.repair ?? false }));
+            sessionStorage.setItem(META_KEY, JSON.stringify({ note: email.note, fileName: email.fileName, bodyRebuilt: email.bodyRebuilt ?? false, receivedHeaders: email.receivedHeaders, repair: email.repair ?? false }));
         }
     } catch {
         // Private mode or storage full: reloading will just start fresh.
@@ -106,6 +107,7 @@ export function App() {
                     key={`${state.email.repair ? 'repaired:' : ''}${state.email.source}`}
                     analysis={state.analysis}
                     note={state.email.note}
+                    fileName={state.email.fileName}
                     onOpen={(source) => open({ source, note: 'An email that was attached to the previous one.', bodyRebuilt: state.analysis.bodyRebuilt })}
                     onRepair={(repair) => open({ ...state.email, repair })}
                 />
@@ -123,7 +125,7 @@ function initialTab(): TabKey {
     return (TABS as readonly string[]).includes(hash) ? (hash as TabKey) : 'summary';
 }
 
-function Results({ analysis, note, onOpen, onRepair }: { analysis: Analysis; note: string | null; onOpen: (source: string) => void; onRepair: (repair: boolean) => void }) {
+function Results({ analysis, note, fileName, onOpen, onRepair }: { analysis: Analysis; note: string | null; fileName?: string; onOpen: (source: string) => void; onRepair: (repair: boolean) => void }) {
     const [tab, setTab] = useState<TabKey>(initialTab);
     const { lookup, retry } = useRelayLookup(analysis.route);
     const networkIps = useMemo(() => networkTargets(analysis), [analysis]);
@@ -189,6 +191,13 @@ function Results({ analysis, note, onOpen, onRepair }: { analysis: Analysis; not
                                 {analysis.from ? <>From {marked(analysis.from.name ?? analysis.from.address)}</> : 'Unknown sender'}
                                 {relay && ` · via ${relay.service.name}`}
                             </p>
+                            {fileName && (
+                                <p className="small text-body-secondary text-break mt-1 mb-0">
+                                    <i className="bi bi-file-earmark me-1" aria-hidden="true" />
+                                    <span className="visually-hidden">File: </span>
+                                    {fileName}
+                                </p>
+                            )}
                             {note && (
                                 <Alert variant="secondary" className="py-2 mt-3 mb-0">
                                     {note}

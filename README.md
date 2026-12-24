@@ -56,6 +56,7 @@ Upload the **contents** of `dist/` to the site folder (e.g. `public_html/janus/`
 First deploy only:
 
 1. Create `.env` next to `index.php` from `.env-sample`; fill in at least `GOOGLE_MAPS`, `IP_INFO` and `APP_URL`. Behind Cloudflare, also set `CLIENT_IP_HEADER=CF-Connecting-IP`.
+   - `GOOGLE_MAPS_MAP_ID` (optional) switches the map to Google's current markers. In the Google Cloud console, under Google Maps Platform: in Map Styles, create a style, open the JSON tab and upload `frontend/src/map-style-cloud.json`; in Map Management, create a map ID (JavaScript) and choose that style for light mode. Use `DEMO_MAP_ID` to try the markers without the style.
 2. Make sure `storage/` is writable by PHP.
 3. Add the monthly GeoIP cron job (or point `GEOIP_CITY_DB` / `GEOIP_ASN_DB` at .tycho's copies to share them):
    ```

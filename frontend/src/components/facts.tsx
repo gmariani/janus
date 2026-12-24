@@ -16,7 +16,18 @@ export const TONE_CLASS: Record<Tone, string> = {
 export function FactValue({ fact }: { fact: Fact }) {
     let value: ReactNode = <Marked text={fact.value} />;
     if (fact.kind === 'domain') value = <DomainLink domain={fact.value} />;
-    else if (fact.kind === 'email') value = <EmailLink address={fact.value} />;
+    else if (fact.kind === 'email') 
+        value = (
+            <>
+                <EmailLink address={fact.value} />
+                {fact.mailto && (
+                    <a href={fact.mailto} className="ms-2 text-nowrap">
+                        <i className="bi bi-envelope me-1" aria-hidden="true" />
+                        Write email
+                    </a>
+                )}
+            </>
+        );
     else if (fact.kind === 'ip') value = <IpLabel ip={fact.value} showPlace />;
     else if (fact.kind === 'url')
         value = (

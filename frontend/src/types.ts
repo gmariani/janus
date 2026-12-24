@@ -6,6 +6,8 @@ export interface BootConfig {
     base: string;
     api: string;
     mapsKey: string;
+    /** Google Maps map ID; empty when there isn't one (older markers, style set in the page). */
+    mapsMapId: string;
     /** .tycho base URL; the domain is appended. Empty: don't link. */
     inspectorUrl: string;
     /** .chimera's address, for opening attachments in it; empty when it isn't offered. */

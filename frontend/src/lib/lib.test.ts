@@ -221,6 +221,83 @@ describe('analyze', () => {
     });
 });
 
+describe('mailing list links', () => {
+    const read = (...lines: string[]) => analyze(['From: a@sender.test', 'To: b@example.com', ...lines].join('\n')).headers.at(-1)!;
+
+    it('lists the web page and address, and names the group', () => {
+        const post = read('List-Post: <https://groups.google.com/a/example.com/group/team/post>,', ' <mailto:team@example.com>');
+        expect(post.summary).toBe('Where to send a message to everyone in the group team@example.com.');
+        expect(post.facts).toMatchObject([
+            { label: 'Web page', value: 'https://groups.google.com/a/example.com/group/team/post', kind: 'url' },
+            { label: 'By email', value: 'team@example.com', kind: 'email', mailto: 'mailto:team@example.com' },
+        ]);
+    });
+
+    it('shows what a mailto: link fills in', () => {
+        const { facts } = read('List-Unsubscribe: <mailto:leave@example.com?subject=unsubscribe%20me>');
+        expect(facts.map((f) => [f.label, f.value])).toEqual([['By email', 'leave@example.com'], ['Subject', 'unsubscribe me']]);
+    });
+
+    it('points out a header left by an earlier group', () => {
+        const { facts } = read('X-BeenThere: all@example.com', 'X-BeenThere: info@example.com', 'List-Subscribe: <https://groups.google.com/a/example.com/group/info/subscribe>');
+        expect(facts.at(-1)).toMatchObject({ label: 'Note', value: 'This is about info@example.com, not all@example.com, the group that sent it to you.' });
+    });
+
+    it('only links to web and email addresses', () => {
+        expect(read('List-Help: <javascript:alert(1)>').facts.some((f) => f.kind || f.mailto)).toBe(false);
+        expect(read('List-Post: NO (posting not allowed)').facts[0].value).toBe('Not allowed');
+    });
+});
+
+describe('gateway and mail app headers', () => {
+    const read = (...lines: string[]) => analyze(['From: a@sender.test', 'To: b@example.com', ...lines].join('\n')).headers;
+
+    it('groups Cisco headers, and the ones its administrators add, under Cisco', () => {
+        const headers = read('X-ThreatScanner-Verdict: Positive', 'X-Amp-Result: SKIPPED(no attachment in message)', 'X-ACME-ESA-DMARC: quarantine', 'cesdetect: spam').slice(2);
+        expect(headers.map((h) => [h.service, h.unrecognized])).toEqual(headers.map(() => ['Cisco Secure Email (IronPort)', false]));
+        expect(headers[0].facts[0]).toMatchObject({ value: 'Positive', tone: 'bad' });
+        expect(headers[1].facts[0].value).toBe('Not checked: no attachment in message');
+    });
+
+    it("reads gateways' and senders' IP headers as addresses, so they get a flag and place", () => {
+        expect(read('X-IronPort-RemoteIP: 192.0.2.10', 'X-Mailgun-Sending-Ip: 192.0.2.11').slice(2).map((h) => h.facts[0])).toMatchObject([
+            { value: '192.0.2.10', kind: 'ip' },
+            { value: '192.0.2.11', kind: 'ip' },
+        ]);
+    });
+
+    it('reads sensitivity labels', () => {
+        const id = '2096f6a2-d2f7-48be-b329-b73aaa526e5d';
+        expect(read('msip_labels: ')[2].facts[0].value).toBe('None');
+        expect(read(`msip_labels: MSIP_Label_${id}_Enabled=true; MSIP_Label_${id}_SetDate=2026-12-01T10:00:00Z; MSIP_Label_${id}_Name=Confidential`)[2].facts.map((f) => f.value)).toEqual(['Confidential', '2026-12-01T10:00:00Z']);
+    });
+
+    it("shows the readable part of Google's forwarding header", () => {
+        expect(read('X-Forwarded-Encrypted: i=3; AL+hEr/abc=@example.com')[2].facts[0]).toMatchObject({ value: 'example.com', kind: 'domain' });
+    });
+});
+
+describe('cPanel email archive headers', () => {
+    const read = (...lines: string[]) => analyze(['From: a@sender.test', 'To: info@example.com', 'Envelope-to: info@example.com', ...lines].join('\n'));
+    const header = (analysis: ReturnType<typeof read>, key: string) => analysis.headers.find((h) => h.field.key === key)!;
+
+    it('explains them under cPanel, without calling cPanel the sender', () => {
+        const analysis = read('X-Archive-Type: incoming', 'X-Archive-Recipient: info@example.com');
+        expect(analysis.services.map((s) => [s.service.name, s.side])).toEqual([['cPanel (Exim)', null]]);
+        expect(header(analysis, 'x-archive-type')).toMatchObject({ unrecognized: false, service: 'cPanel (Exim)', facts: [{ value: 'Incoming mail' }] });
+        expect(header(analysis, 'x-archive-recipient').facts).toEqual([{ label: 'Archived for', value: 'info@example.com', kind: 'email' }]);
+    });
+
+    it('points out a mailbox other than the one it was addressed to', () => {
+        const { facts } = header(read('X-Archive-Recipient: mike@other.test'), 'x-archive-recipient');
+        expect(facts[1]).toMatchObject({ label: 'Note', value: 'The message was addressed to info@example.com.' });
+    });
+
+    it('reads a bare user name as the hosting account', () => {
+        expect(header(read('X-Archive-Recipient: exampleuser'), 'x-archive-recipient').facts).toEqual([{ label: 'Hosting account', value: 'exampleuser' }]);
+    });
+});
+
 describe('who sent it and where to report it', () => {
     const network = (abuseEmail: string, organization: string) => ({ registry: 'ARIN', url: null, handle: 'NET-1', name: 'NET', country: null, range: null, cidrs: [], organization, abuseEmail, abusePhone: null });
 
@@ -341,6 +418,27 @@ describe('who sent it and where to report it', () => {
         const target = senderReport(azure, { '20.1.2.3': network('abuse@microsoft.com', 'Microsoft Corporation') }).targets.find((t) => t.source === 'registry');
         expect(target).toMatchObject({ url: 'https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Spam' });
         expect(target?.forms?.[0].url).toBe('https://msrc.microsoft.com/report/abuse?ThreatType=IpAddress&IncidentType=Malware');
+    });
+
+    it('sends mail from a Google Cloud server to the Google Cloud form, naming Compute Engine', () => {
+        const read = (from: string) => analyze([`Received: from ${from} by mx.example.org with ESMTP id 1; Tue, 22 Dec 2026 10:00:00 -0500`, 'From: a@sender.test', 'To: b@example.org'].join('\n'));
+        const cloud = (from: string, networks: Parameters<typeof senderReport>[1]) => senderReport(read(from), networks).targets.filter((t) => t.who === 'Google Cloud');
+        const form = 'https://support.google.com/code/contact/cloud_platform_report?hl=en';
+
+        // Known from the name alone, in both the forms servers write it; the registry's answer doesn't add a second entry.
+        for (const from of ['4.3.2.34.bc.googleusercontent.com (HELO sender.test) ([34.2.3.4])', '4.3.2.34.bc.googleusercontent.com ([34.2.3.4]:36812 helo=sender.test)']) {
+            for (const networks of [null, { '34.2.3.4': network('google-cloud-compliance@google.com', 'Google LLC') }]) {
+                const found = cloud(from, networks);
+                expect(found).toHaveLength(1);
+                expect(found[0]).toMatchObject({ url: form, email: null });
+                expect(found[0].quote.slice(0, 2)).toEqual([{ name: 'Service', value: 'Compute Engine' }, { name: 'IP address', value: '34.2.3.4' }]);
+            }
+        }
+        // A server with a name of its own is known from the registry; the service isn't.
+        const named = cloud('mail.sender.test (mail.sender.test [34.2.3.4])', { '34.2.3.4': network('google-cloud-compliance@google.com', 'Google LLC') });
+        expect(named[0].quote.map((q) => q.name)).not.toContain('Service');
+        // Someone else's server using such a name.
+        expect(cloud('4.3.2.34.bc.googleusercontent.com (unknown [198.51.100.7])', null)).toHaveLength(0);
     });
 
     it('knows pages hosted by Microsoft, for its URL report forms', () => {

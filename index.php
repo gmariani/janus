@@ -29,6 +29,7 @@ $boot = [
     'base' => $base,
     'api' => $base . 'api.php',
     'mapsKey' => $config->googleMapsKey,
+    'mapsMapId' => $config->googleMapsMapId,
     'inspectorUrl' => $config->domainInspectorUrl,
     'chimeraUrl' => $config->chimeraUrl,
 ];
@@ -60,8 +61,8 @@ $builtOn = is_file($builtFile) ? trim((string) file_get_contents($builtFile)) : 
     <link rel="icon" type="image/png" sizes="48x48" href="<?= $e($base) ?>images/janus_48.png">
     <link rel="apple-touch-icon" href="<?= $e($base) ?>images/janus_128.png">
     <?php if ($config->googleAnalyticsId) { ?>
-        <!-- Google tag (gtag.js) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id=<?= $e($config->googleAnalyticsId) ?>"></script>
+        <!-- Google tag, as Google's console gives it: its settings (which property, page views) live in the tag, not here. -->
+        <script async src="https://www.googletagmanager.com/gtm.js?id=<?= $e(rawurlencode($config->googleAnalyticsId)) ?>"></script>
         <script>
             window.dataLayer = window.dataLayer || [];
 
@@ -69,7 +70,6 @@ $builtOn = is_file($builtFile) ? trim((string) file_get_contents($builtFile)) : 
                 dataLayer.push(arguments);
             }
             gtag('js', new Date());
-            gtag('config', <?= json_encode($config->googleAnalyticsId) ?>);
         </script>
     <?php } ?>
     <script>

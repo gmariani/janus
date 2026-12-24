@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 20261223
+### Added
+- Headers: `X-Archive-Type` and `X-Archive-Recipient`, added by cPanel's Email Archiving, are explained and grouped under cPanel. It points out when the copy was archived for a different address than the message was sent to.
+- The name of the opened file is shown under the subject.
+- Headers: more Cisco Secure Email headers are explained and grouped under it (Threat Scanner and AMP verdicts, `X-CSE-*`, `X-Talos-*`, `IronPort-*`), including ones the recipient's own administrators add (`X-…-ESA-…`). Also explained: `X-Forwarded-Encrypted` (Google), `msip_labels`, `Request-ID` and `Client-Request-ID` (Microsoft), `X-Entity-Ref-ID`, `X-Env-Sender` and `X-Bonzo-ID`.
+- Headers: `List-Post`, `List-Help`, `List-Archive`, `List-Owner`, `List-Subscribe` and `List-Unsubscribe` say what they're for and list each web page and email address as a link, with any subject the link fills in. A header left by an earlier group is pointed out.
+- Headers: `X-IronPort-RemoteIP` and `X-Mailgun-Sending-Ip` show the address's country flag and city.
+- IP addresses that can't be located say why: "private address" or "same machine" where the flag and city would be.
+- Analytics uses the Google tag snippet Google's console now gives (`gtm.js`), with its settings kept in the tag.
+- Map: Google's current markers (`AdvancedMarkerElement`) are used when `GOOGLE_MAPS_MAP_ID` is set. The map's style is in `frontend/src/map-style.json` for the page, and in Google's cloud format in `map-style-cloud.json`, to upload for that map ID.
+- "Where to report it": mail from a Google Cloud server goes to Google Cloud's report form, naming the service (Compute Engine) when the server's name shows it.
+
+### Changed
+- "Where to report it": Zoho links to its report form instead of an email address.
+
 ## 20261222
 ### Added
 - Links: Cisco Secure Email links (`secure-web.cisco.com/…`) show where they really go, including inside another wrapper such as EdgePilot. A link inside several wrappers shows each redirect in turn, not just where it lands.
